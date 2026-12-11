@@ -10,13 +10,19 @@
 
         <article class="dog-profile">
             {% if dog.photo %}
-                <img
-                    class="dog-profile-photo"
-                    src="{{ url_for('static', filename=dog.photo) }}"
-                    alt="Photo of {{ dog.name }}"
-                    width="800"
-                    height="600"
+                <a
+                    class="glightbox dog-profile-photo-link"
+                    href="{{ url_for('static', filename=dog.photo) }}"
+                    data-gallery="dog-photo"
                 >
+                    <img
+                        class="dog-profile-photo"
+                        src="{{ url_for('static', filename=dog.photo) }}"
+                        alt="Photo of {{ dog.name }}"
+                        width="800"
+                        height="600"
+                    >
+                </a>
             {% else %}
                 <div class="dog-profile-photo dog-photo-empty" aria-hidden="true">🐶</div>
             {% endif %}
@@ -68,4 +74,13 @@
             </div>
         </article>
     </section>
+{% endblock %}
+
+{% block head %}
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/glightbox@3.3.1/dist/css/glightbox.min.css">
+{% endblock %}
+
+{% block scripts %}
+    <script src="https://cdn.jsdelivr.net/npm/glightbox@3.3.1/dist/js/glightbox.min.js" defer></script>
+    <script src="{{ url_for('static', filename='js/dog-photo.js') }}" defer></script>
 {% endblock %}

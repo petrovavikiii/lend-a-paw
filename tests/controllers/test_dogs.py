@@ -215,3 +215,14 @@ def test_dogs_page_links_to_each_dog_page(app, client):
     response = client.get("/dogs/")
 
     assert f'href="/dogs/{dog_id}"'.encode() in response.data
+
+
+def test_dog_page_makes_the_photo_open_full_screen(app, client):
+    with app.app_context():
+        dog_id = dogs.create("Bruno", 3, "Large", "img/dogs/bruno.svg")
+
+    response = client.get(f"/dogs/{dog_id}")
+
+    assert b'class="glightbox dog-profile-photo-link"' in response.data
+    assert b"glightbox@3.3.1/dist/js/glightbox.min.js" in response.data
+    assert b"/static/js/dog-photo.js" in response.data

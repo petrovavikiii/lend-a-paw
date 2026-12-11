@@ -474,6 +474,11 @@ h3 {
     box-shadow: var(--shadow);
 }
 
+.dog-profile-photo-link {
+    display: block;
+    cursor: zoom-in;
+}
+
 .dog-profile-photo {
     display: block;
     width: 100%;
@@ -508,6 +513,10 @@ h3 {
     .dog-profile {
         display: grid;
         grid-template-columns: 1.1fr 1fr;
+    }
+
+    .dog-profile-photo-link {
+        height: 100%;
     }
 
     .dog-profile-photo {
