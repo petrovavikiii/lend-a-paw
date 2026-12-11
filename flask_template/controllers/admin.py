@@ -54,6 +54,7 @@ def _dog_form_fields():
         "size": request.form.get("size", "").strip(),
         "personality": _tag_values(request.form.get("personality", "")),
         "traits": _tag_values(request.form.get("traits", "")),
+        "story": request.form.get("story", "").strip(),
     }
     is_valid = (
         bool(values["name"])
@@ -179,7 +180,11 @@ def add_dog():
             return redirect(url_for("admin.add_dog"))
 
         dog_id = dogs.create(
-            values["name"], int(values["age_text"]), values["size"], photo_path
+            values["name"],
+            int(values["age_text"]),
+            values["size"],
+            photo_path,
+            story=values["story"],
         )
         for value in values["personality"]:
             dog_tags.create(dog_id, "personality", value)
@@ -217,7 +222,12 @@ def edit_dog(dog_id):
             photo_path = row["photo"]
 
         dogs.update(
-            dog_id, values["name"], int(values["age_text"]), values["size"], photo_path
+            dog_id,
+            values["name"],
+            int(values["age_text"]),
+            values["size"],
+            photo_path,
+            values["story"],
         )
         dog_tags.delete_for_dog(dog_id)
         for value in values["personality"]:
@@ -236,6 +246,7 @@ def edit_dog(dog_id):
             "age": row["age_years"],
             "size": row["size"],
             "photo": row["photo"],
+            "story": row["story"] or "",
         },
         personality=", ".join(personality),
         traits=", ".join(traits),

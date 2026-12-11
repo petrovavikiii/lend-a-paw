@@ -14,7 +14,8 @@ CREATE TABLE dog (
     age_years INTEGER NOT NULL,
     size TEXT NOT NULL,                 -- Small, Medium or Large
     photo TEXT NOT NULL DEFAULT '',     -- path inside static/, e.g. img/dogs/bruno.svg
-    available INTEGER NOT NULL DEFAULT 1
+    available INTEGER NOT NULL DEFAULT 1,
+    story TEXT NOT NULL DEFAULT ''      -- a few friendly lines shown on the dog's page
 );
 
 -- Personality types and traits, any number per dog.

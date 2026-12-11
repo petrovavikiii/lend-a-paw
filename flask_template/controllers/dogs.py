@@ -38,6 +38,7 @@ def _dog_view(row, tags=None):
         "size": row["size"],
         "photo": row["photo"],
         "available": row["available"],
+        "story": row["story"] or "",
         "personality": tags["personality"],
         "traits": tags["trait"],
     }

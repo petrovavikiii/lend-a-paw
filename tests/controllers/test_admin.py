@@ -18,9 +18,9 @@ def sign_in(client, email="owner@example.com", password="secret123"):
     )
 
 
-def make_dog(app, name="Nala", age=2, size="Small", photo="", available=True):
+def make_dog(app, name="Nala", age=2, size="Small", photo="", available=True, story=""):
     with app.app_context():
-        return dogs.create(name, age, size, photo, available)
+        return dogs.create(name, age, size, photo, available, story)
 
 
 def test_login_page_loads(client):
@@ -140,6 +140,7 @@ def test_staff_can_add_a_dog(app, client):
             "size": "Small",
             "personality": "Playful, Curious",
             "traits": "Loves cuddles",
+            "story": "Nala loves naps in the sun.",
             "photo": (io.BytesIO(b"fake picture"), "nala.png"),
         },
         content_type="multipart/form-data",
@@ -153,6 +154,7 @@ def test_staff_can_add_a_dog(app, client):
         assert saved["name"] == "Nala"
         assert saved["age_years"] == 2
         assert saved["size"] == "Small"
+        assert saved["story"] == "Nala loves naps in the sun."
         assert saved["photo"].startswith("img/uploads/")
         tags = dog_tags.get_by_dog(saved["id"])
         assert [tag["value"] for tag in tags] == [
@@ -237,7 +239,7 @@ def test_staff_see_every_dog_with_actions(app, client):
 
 def test_edit_page_comes_prefilled(app, client):
     add_staff(app)
-    dog_id = make_dog(app)
+    dog_id = make_dog(app, story="Nala loves naps in the sun.")
     with app.app_context():
         dog_tags.create(dog_id, "personality", "Playful")
         dog_tags.create(dog_id, "trait", "Loves cuddles")
@@ -250,6 +252,7 @@ def test_edit_page_comes_prefilled(app, client):
     assert b'value="2"' in response.data
     assert b'value="Playful"' in response.data
     assert b'value="Loves cuddles"' in response.data
+    assert b"Nala loves naps in the sun." in response.data
 
 
 def test_editing_a_dog_saves_the_changes(app, client):
@@ -267,6 +270,7 @@ def test_editing_a_dog_saves_the_changes(app, client):
             "size": "Medium",
             "personality": "Calm, Shy",
             "traits": "Quiet",
+            "story": "Nala II is a calm dog now.",
         },
         follow_redirects=True,
     )
@@ -278,6 +282,7 @@ def test_editing_a_dog_saves_the_changes(app, client):
         assert dog["name"] == "Nala II"
         assert dog["age_years"] == 3
         assert dog["size"] == "Medium"
+        assert dog["story"] == "Nala II is a calm dog now."
         tags = dog_tags.get_by_dog(dog_id)
         assert [tag["value"] for tag in tags] == ["Calm", "Shy", "Quiet"]
 

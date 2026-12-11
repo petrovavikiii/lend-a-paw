@@ -82,6 +82,19 @@ def test_get_all_returns_nothing_when_nothing_matches(app):
         assert dogs.get_all(personality="Shy") == []
 
 
+def test_create_saves_a_story(app):
+    with app.app_context():
+        dog_id = dogs.create("Bruno", 3, "Large", story="He loves long walks.")
+        assert dogs.get_by_id(dog_id)["story"] == "He loves long walks."
+
+
+def test_update_changes_the_story(app):
+    with app.app_context():
+        dog_id = dogs.create("Bruno", 3, "Large", story="An old story.")
+        dogs.update(dog_id, "Bruno", 3, "Large", "", "A new story.")
+        assert dogs.get_by_id(dog_id)["story"] == "A new story."
+
+
 def test_update_changes_a_dogs_details(app):
     with app.app_context():
         dog_id = dogs.create("Bruno", 3, "Large", "img/dogs/bruno.svg")

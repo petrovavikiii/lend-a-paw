@@ -353,7 +353,8 @@ h3 {
 }
 
 .form-field input,
-.form-field select {
+.form-field select,
+.form-field textarea {
     flex: none;
     width: 100%;
     box-sizing: border-box;
@@ -363,6 +364,16 @@ h3 {
     background: var(--color-surface);
     color: var(--color-text);
     font: inherit;
+}
+
+.form-field textarea {
+    resize: vertical;
+}
+
+.form-hint {
+    margin: 0;
+    color: var(--color-muted);
+    font-size: 0.8125rem;
 }
 
 .form-hint {
@@ -486,6 +497,11 @@ h3 {
     font-size: 0.75rem;
     letter-spacing: 0.06em;
     text-transform: uppercase;
+}
+
+.dog-story {
+    margin: 0.5rem 0 0;
+    white-space: pre-line;
 }
 
 @media (min-width: 800px) {

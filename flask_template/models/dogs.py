@@ -5,7 +5,7 @@ from ..db import get_db
 SIZES = ("Small", "Medium", "Large")
 
 _SEARCH_SQL = """
-    SELECT id, name, age_years, size, photo, available
+    SELECT id, name, age_years, size, photo, available, story
     FROM dog
     WHERE (? IS NULL OR size = ?)
       AND (? IS NULL OR age_years >= ?)
@@ -36,29 +36,31 @@ def get_by_id(dog_id):
     """One dog, or None if no dog has that id."""
     db = get_db()
     return db.execute(
-        "SELECT id, name, age_years, size, photo, available FROM dog WHERE id = ?",
+        "SELECT id, name, age_years, size, photo, available, story"
+        " FROM dog WHERE id = ?",
         (dog_id,),
     ).fetchone()
 
 
-def create(name, age_years, size, photo="", available=True):
+def create(name, age_years, size, photo="", available=True, story=""):
     """Add a dog and return its new id."""
     db = get_db()
     cursor = db.execute(
-        "INSERT INTO dog (name, age_years, size, photo, available)"
-        " VALUES (?, ?, ?, ?, ?)",
-        (name, age_years, size, photo, int(available)),
+        "INSERT INTO dog (name, age_years, size, photo, available, story)"
+        " VALUES (?, ?, ?, ?, ?, ?)",
+        (name, age_years, size, photo, int(available), story),
     )
     db.commit()
     return cursor.lastrowid
 
 
-def update(dog_id, name, age_years, size, photo):
-    """Change a dog's name, age, size and photo."""
+def update(dog_id, name, age_years, size, photo, story=""):
+    """Change a dog's name, age, size, photo and story."""
     db = get_db()
     db.execute(
-        "UPDATE dog SET name = ?, age_years = ?, size = ?, photo = ? WHERE id = ?",
-        (name, age_years, size, photo, dog_id),
+        "UPDATE dog SET name = ?, age_years = ?, size = ?, photo = ?, story = ?"
+        " WHERE id = ?",
+        (name, age_years, size, photo, story, dog_id),
     )
     db.commit()
 

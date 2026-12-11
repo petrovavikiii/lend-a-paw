@@ -37,6 +37,11 @@
                     {% endif %}
                 </p>
 
+                {% if dog.story %}
+                    <h2>About {{ dog.name }}</h2>
+                    <p class="dog-story">{{ dog.story }}</p>
+                {% endif %}
+
                 {% if dog.personality %}
                     <h2>Personality</h2>
                     <ul class="tags">

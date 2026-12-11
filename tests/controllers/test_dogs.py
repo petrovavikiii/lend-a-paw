@@ -175,7 +175,9 @@ def test_adopting_with_a_bad_email_saves_nothing(app, client):
 
 def test_dog_page_shows_everything_about_a_dog(app, client):
     with app.app_context():
-        dog_id = dogs.create("Bruno", 3, "Large", "img/dogs/bruno.svg")
+        dog_id = dogs.create(
+            "Bruno", 3, "Large", "img/dogs/bruno.svg", story="He loves long walks."
+        )
         dog_tags.create(dog_id, "personality", "Playful")
         dog_tags.create(dog_id, "trait", "Good with children")
 
@@ -187,6 +189,7 @@ def test_dog_page_shows_everything_about_a_dog(app, client):
     assert b"Large" in response.data
     assert b"Playful" in response.data
     assert b"Good with children" in response.data
+    assert b"He loves long walks." in response.data
     assert b"Available for adoption" in response.data
     assert b"Ask to adopt" in response.data
 

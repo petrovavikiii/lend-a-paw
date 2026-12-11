@@ -11,9 +11,9 @@ from werkzeug.security import generate_password_hash
 from .models import adoption_requests, dog_tags, dogs, staff
 
 
-def add_dog(name, age_years, size, photo, personality, traits):
-    """Add one sample dog with its personality types and traits."""
-    dog_id = dogs.create(name, age_years, size, photo)
+def add_dog(name, age_years, size, photo, personality, traits, story=""):
+    """Add one sample dog with its personality types, traits and story."""
+    dog_id = dogs.create(name, age_years, size, photo, story=story)
     for value in personality:
         dog_tags.create(dog_id, "personality", value)
     for value in traits:
@@ -30,6 +30,10 @@ def seed():
         "img/dogs/bruno.svg",
         ["Playful", "Gentle"],
         ["Good with children", "Loves long walks"],
+        "Bruno came to us with more energy than the whole shelter put together. "
+        "He loves long walks, meeting people and being the centre of attention. "
+        "With a family who likes the outdoors and a bit of daily play, he would be "
+        "in his element.",
     )
     add_dog(
         "Luna",
@@ -38,6 +42,9 @@ def seed():
         "img/dogs/luna.svg",
         ["Calm", "Affectionate"],
         ["House-trained", "Good with cats"],
+        "Luna is the calm one. She likes a quiet corner, a warm lap and the sound "
+        "of a kettle. She came to us after her family moved abroad, and she is ready "
+        "to settle into a peaceful home with someone who enjoys gentle company.",
     )
     add_dog(
         "Max",
@@ -46,6 +53,9 @@ def seed():
         "img/dogs/max.svg",
         ["Calm", "Loyal"],
         ["House-trained", "Quiet"],
+        "Max is a steady, loyal companion who has clearly been someone's best "
+        "friend before. He walks well on the lead, is house-trained and mostly asks "
+        "for a comfortable spot and a kind word.",
     )
     add_dog(
         "Bella",
@@ -54,6 +64,9 @@ def seed():
         "img/dogs/bella.svg",
         ["Energetic", "Curious"],
         ["Loves toys", "Needs a garden"],
+        "Bella is barely out of puppyhood and sees the whole world as a toy. She is "
+        "curious, quick to learn and full of ideas about what to chew next. She needs "
+        "a garden and a person with patience and a sense of humour.",
     )
     add_dog(
         "Rocky",
@@ -62,6 +75,9 @@ def seed():
         "img/dogs/rocky.svg",
         ["Shy", "Gentle"],
         ["Needs a quiet home", "Good with other dogs"],
+        "Rocky takes his time with new people. Once he trusts you, he is gentle and "
+        "quietly devoted. He came from a noisy home and would do best somewhere calm, "
+        "ideally with another friendly dog to show him the ropes.",
     )
     daisy_id = add_dog(
         "Daisy",
@@ -70,6 +86,9 @@ def seed():
         "img/dogs/daisy.svg",
         ["Affectionate", "Calm"],
         ["House-trained", "Loves cuddles"],
+        "Daisy is a gentle older lady who has spent her life being someone's shadow. "
+        "She loves cuddles, short walks and being near the people she loves. A quieter "
+        "home with plenty of sofa time would make her very happy.",
     )
 
     adoption_requests.create(
