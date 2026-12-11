@@ -7,7 +7,7 @@ Add a few rows for every new feature here, using the model functions.
 import click
 from flask.cli import with_appcontext
 
-from .models import dog_tags, dogs
+from .models import adoption_requests, dog_tags, dogs
 
 
 def add_dog(name, age_years, size, photo, personality, traits):
@@ -17,11 +17,12 @@ def add_dog(name, age_years, size, photo, personality, traits):
         dog_tags.create(dog_id, "personality", value)
     for value in traits:
         dog_tags.create(dog_id, "trait", value)
+    return dog_id
 
 
 def seed():
-    """Fill the tables with sample dogs."""
-    add_dog(
+    """Fill the tables with sample dogs and adoption requests."""
+    bruno_id = add_dog(
         "Bruno",
         3,
         "Large",
@@ -61,13 +62,20 @@ def seed():
         ["Shy", "Gentle"],
         ["Needs a quiet home", "Good with other dogs"],
     )
-    add_dog(
+    daisy_id = add_dog(
         "Daisy",
         6,
         "Small",
         "img/dogs/daisy.svg",
         ["Affectionate", "Calm"],
         ["House-trained", "Loves cuddles"],
+    )
+
+    adoption_requests.create(
+        bruno_id, "Sample Person", "0000000000", "sample@example.com"
+    )
+    adoption_requests.create(
+        daisy_id, "Another Sample", "0000000001", "another@example.com"
     )
 
 

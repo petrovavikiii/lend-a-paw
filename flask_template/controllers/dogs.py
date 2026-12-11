@@ -1,6 +1,14 @@
-from flask import Blueprint, render_template, request
+from flask import (
+    Blueprint,
+    abort,
+    flash,
+    redirect,
+    render_template,
+    request,
+    url_for,
+)
 
-from ..models import dog_tags, dogs
+from ..models import adoption_requests, dog_tags, dogs
 
 bp = Blueprint("dogs", __name__, url_prefix="/dogs")
 
@@ -17,6 +25,22 @@ AGE_OPTIONS = (
 )
 
 EMPTY_TAGS = {"personality": [], "trait": []}
+
+
+def _dog_view(row, tags=None):
+    """Plain data for a template: one dog and its tags."""
+    tags = tags or EMPTY_TAGS
+    years = row["age_years"]
+    return {
+        "id": row["id"],
+        "name": row["name"],
+        "age_text": f"{years} year old" if years == 1 else f"{years} years old",
+        "size": row["size"],
+        "photo": row["photo"],
+        "available": row["available"],
+        "personality": tags["personality"],
+        "traits": tags["trait"],
+    }
 
 
 @bp.route("/")
@@ -48,18 +72,7 @@ def index():
         max_age=max_age,
     ):
         tags = tags_by_dog.get(row["id"], EMPTY_TAGS)
-        years = row["age_years"]
-        all_dogs.append(
-            {
-                "name": row["name"],
-                "age_text": f"{years} year old" if years == 1 else f"{years} years old",
-                "size": row["size"],
-                "photo": row["photo"],
-                "available": row["available"],
-                "personality": tags["personality"],
-                "traits": tags["trait"],
-            }
-        )
+        all_dogs.append(_dog_view(row, tags))
 
     return render_template(
         "dogs/index.html",
@@ -70,3 +83,28 @@ def index():
         selected={"personality": personality, "size": size, "age": age},
         filters_active=bool(personality or size or age),
     )
+
+
+@bp.route("/<int:dog_id>/adopt", methods=("GET", "POST"))
+def adopt(dog_id):
+    """Show the adoption form for one dog, then save the request."""
+    row = dogs.get_by_id(dog_id)
+    if row is None:
+        abort(404)
+
+    dog = _dog_view(row)
+
+    if request.method == "POST":
+        name = request.form.get("name", "").strip()
+        phone = request.form.get("phone", "").strip()
+        email = request.form.get("email", "").strip()
+
+        if not name or not phone or not email or "@" not in email:
+            flash("Please fill in your name, a phone number and a valid email.")
+            return redirect(url_for("dogs.adopt", dog_id=dog_id))
+
+        adoption_requests.create(dog_id, name, phone, email)
+        flash(f"Thank you! Your request to adopt {dog['name']} has been sent.")
+        return redirect(url_for("dogs.index"))
+
+    return render_template("dogs/adopt.html", dog=dog)

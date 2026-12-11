@@ -108,6 +108,12 @@
                                     {% endfor %}
                                 </ul>
                             {% endif %}
+
+                            {% if dog.available %}
+                                <a class="dog-adopt-link" href="{{ url_for('dogs.adopt', dog_id=dog.id) }}">
+                                    Ask to adopt
+                                </a>
+                            {% endif %}
                         </div>
                     </li>
                 {% endfor %}

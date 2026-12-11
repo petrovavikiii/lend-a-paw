@@ -1,4 +1,4 @@
-from flask_template.models import dog_tags, dogs
+from flask_template.models import adoption_requests, dog_tags, dogs
 
 
 def test_dogs_page_shows_a_dog_with_its_details(app, client):
@@ -17,6 +17,7 @@ def test_dogs_page_shows_a_dog_with_its_details(app, client):
         b"Playful",
         b"Good with children",
         b"Available for adoption",
+        b"Ask to adopt",
     ):
         assert text in response.data
 
@@ -37,6 +38,7 @@ def test_dogs_page_marks_a_dog_that_already_has_a_home(app, client):
     response = client.get("/dogs/")
 
     assert b"Already has a home" in response.data
+    assert b"Ask to adopt" not in response.data
 
 
 def test_dogs_page_says_when_no_dogs_are_waiting(client):
@@ -99,3 +101,73 @@ def test_dogs_page_says_when_no_dogs_match_the_filters(app, client):
     response = client.get("/dogs/?personality=Playful&size=Small")
 
     assert b"No dogs match those choices" in response.data
+
+
+def test_adopt_page_shows_a_form_for_the_dog(app, client):
+    with app.app_context():
+        dog_id = dogs.create("Bruno", 3, "Large")
+
+    response = client.get(f"/dogs/{dog_id}/adopt")
+
+    assert response.status_code == 200
+    assert b"Ask to adopt Bruno" in response.data
+    assert b'name="name"' in response.data
+    assert b'name="phone"' in response.data
+    assert b'name="email"' in response.data
+
+
+def test_adopt_page_returns_404_for_an_unknown_dog(client):
+    assert client.get("/dogs/999/adopt").status_code == 404
+
+
+def test_adopting_saves_the_request_and_thanks_the_visitor(app, client):
+    with app.app_context():
+        dog_id = dogs.create("Bruno", 3, "Large")
+
+    response = client.post(
+        f"/dogs/{dog_id}/adopt",
+        data={
+            "name": "Test Person",
+            "phone": "0000000000",
+            "email": "test@example.com",
+        },
+        follow_redirects=True,
+    )
+
+    assert response.status_code == 200
+    assert b"Thank you! Your request to adopt Bruno has been sent." in response.data
+    with app.app_context():
+        saved = adoption_requests.get_all()
+        assert len(saved) == 1
+        assert saved[0]["dog_id"] == dog_id
+        assert saved[0]["name"] == "Test Person"
+
+
+def test_adopting_with_a_missing_field_saves_nothing(app, client):
+    with app.app_context():
+        dog_id = dogs.create("Bruno", 3, "Large")
+
+    response = client.post(
+        f"/dogs/{dog_id}/adopt",
+        data={"name": "Test Person", "phone": "", "email": "test@example.com"},
+        follow_redirects=True,
+    )
+
+    assert b"Please fill in your name" in response.data
+    with app.app_context():
+        assert adoption_requests.get_all() == []
+
+
+def test_adopting_with_a_bad_email_saves_nothing(app, client):
+    with app.app_context():
+        dog_id = dogs.create("Bruno", 3, "Large")
+
+    response = client.post(
+        f"/dogs/{dog_id}/adopt",
+        data={"name": "Test Person", "phone": "0000000000", "email": "test"},
+        follow_redirects=True,
+    )
+
+    assert b"Please fill in your name" in response.data
+    with app.app_context():
+        assert adoption_requests.get_all() == []

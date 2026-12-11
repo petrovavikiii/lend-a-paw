@@ -2,6 +2,7 @@
 -- Changing a table means running init-db again, which wipes all data;
 -- `seed-db` then fills the empty tables with sample data.
 
+DROP TABLE IF EXISTS adoption_request;
 DROP TABLE IF EXISTS dog_tag;
 DROP TABLE IF EXISTS dog;
 
@@ -22,4 +23,13 @@ CREATE TABLE dog_tag (
     dog_id INTEGER NOT NULL,
     kind TEXT NOT NULL,
     value TEXT NOT NULL
+);
+
+-- One row per person asking to adopt a dog.
+CREATE TABLE adoption_request (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    dog_id INTEGER NOT NULL,
+    name TEXT NOT NULL,
+    phone TEXT NOT NULL,
+    email TEXT NOT NULL
 );

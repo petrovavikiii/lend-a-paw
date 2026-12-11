@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+
+{% block title %}Ask to adopt {{ dog.name }}{% endblock %}
+
+{% block content %}
+    <section class="adopt">
+        <a class="back-link" href="{{ url_for('dogs.index') }}">← Back to all dogs</a>
+
+        <h1>Ask to adopt {{ dog.name }}</h1>
+
+        {% if dog.photo %}
+            <img
+                class="adopt-photo"
+                src="{{ url_for('static', filename=dog.photo) }}"
+                alt="Photo of {{ dog.name }}"
+                width="400"
+                height="300"
+            >
+        {% endif %}
+
+        <p>
+            {{ dog.name }} is {{ dog.age_text }} and {{ dog.size|lower }} in size.
+            Tell us how to reach you and we will get in touch to arrange a meeting.
+        </p>
+
+        <form class="adopt-form" method="post">
+            <div class="form-field">
+                <label for="name">Your name</label>
+                <input id="name" name="name" type="text" autocomplete="name" required>
+            </div>
+
+            <div class="form-field">
+                <label for="phone">Phone</label>
+                <input id="phone" name="phone" type="tel" autocomplete="tel" required>
+            </div>
+
+            <div class="form-field">
+                <label for="email">Email</label>
+                <input id="email" name="email" type="email" autocomplete="email" required>
+            </div>
+
+            <button type="submit">Send request</button>
+        </form>
+    </section>
+{% endblock %}
