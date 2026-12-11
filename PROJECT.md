@@ -40,7 +40,7 @@ Build one item at a time, in order. Mark an item done (`[x]`) only when it works
 
 - [x] 1. Replace the example "Hello, World" page with the shelter home page: the visitor opens the site and reads a warm introduction to Lend a Paw and its cause.
 - [x] 2. A separate dogs page: the visitor sees every dog in a list with its photo, age, size, personality, traits and availability.
-- [ ] 3. Search on the dogs page: the visitor picks a personality, size or age and sees only the dogs that match.
+- [x] 3. Search on the dogs page: the visitor picks a personality, size or age and sees only the dogs that match.
 - [ ] 4. Ask to adopt: the visitor clicks "Ask to adopt" on a dog, fills in their name, phone and email, and the shelter receives the request.
 
 ## Notes for Claude

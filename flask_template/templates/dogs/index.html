@@ -12,7 +12,53 @@
             makes each one special, and see who feels like a good match.
         </p>
 
+        <form class="dog-filters" method="get" action="{{ url_for('dogs.index') }}">
+            <div class="filter-field">
+                <label for="filter-personality">Personality</label>
+                <select id="filter-personality" name="personality">
+                    <option value="">Any personality</option>
+                    {% for value in personality_options %}
+                        <option value="{{ value }}"{% if value == selected.personality %} selected{% endif %}>{{ value }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="filter-field">
+                <label for="filter-size">Size</label>
+                <select id="filter-size" name="size">
+                    <option value="">Any size</option>
+                    {% for value in size_options %}
+                        <option value="{{ value }}"{% if value == selected.size %} selected{% endif %}>{{ value }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="filter-field">
+                <label for="filter-age">Age</label>
+                <select id="filter-age" name="age">
+                    <option value="">Any age</option>
+                    {% for value, label in age_options %}
+                        <option value="{{ value }}"{% if value == selected.age %} selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <button type="submit">Show dogs</button>
+
+            {% if filters_active %}
+                <a class="filter-clear" href="{{ url_for('dogs.index') }}">Clear</a>
+            {% endif %}
+        </form>
+
         {% if dogs %}
+            <p class="dogs-count">
+                {% if filters_active %}
+                    {{ dogs|length }} dog{% if dogs|length != 1 %}s{% endif %} match{% if dogs|length == 1 %}es{% endif %} your choices.
+                {% else %}
+                    {{ dogs|length }} dog{% if dogs|length != 1 %}s{% endif %} in our care.
+                {% endif %}
+            </p>
+
             <ul class="dog-grid">
                 {% for dog in dogs %}
                     <li class="dog-card">
@@ -66,6 +112,10 @@
                     </li>
                 {% endfor %}
             </ul>
+        {% elif filters_active %}
+            <p class="dogs-empty">
+                No dogs match those choices. Try choosing fewer filters.
+            </p>
         {% else %}
             <p class="dogs-empty">
                 No dogs are looking for a home right now. Please check back soon.

@@ -44,3 +44,58 @@ def test_dogs_page_says_when_no_dogs_are_waiting(client):
 
     assert response.status_code == 200
     assert b"No dogs are looking for a home" in response.data
+
+
+def test_dogs_page_filters_by_personality(app, client):
+    with app.app_context():
+        bruno_id = dogs.create("Bruno", 3, "Large")
+        luna_id = dogs.create("Luna", 2, "Medium")
+        dog_tags.create(bruno_id, "personality", "Playful")
+        dog_tags.create(luna_id, "personality", "Calm")
+
+    response = client.get("/dogs/?personality=Playful")
+
+    assert b"Bruno" in response.data
+    assert b"Luna" not in response.data
+
+
+def test_dogs_page_filters_by_size(app, client):
+    with app.app_context():
+        dogs.create("Bruno", 3, "Large")
+        dogs.create("Bella", 1, "Small")
+
+    response = client.get("/dogs/?size=Small")
+
+    assert b"Bella" in response.data
+    assert b"Bruno" not in response.data
+
+
+def test_dogs_page_filters_by_age_group(app, client):
+    with app.app_context():
+        dogs.create("Bella", 1, "Small")
+        dogs.create("Bruno", 4, "Large")
+
+    response = client.get("/dogs/?age=3-to-5")
+
+    assert b"Bruno" in response.data
+    assert b"Bella" not in response.data
+
+
+def test_dogs_page_ignores_unknown_filters(app, client):
+    with app.app_context():
+        dogs.create("Bruno", 3, "Large")
+
+    response = client.get("/dogs/?size=Huge&age=forever&personality=Unknown")
+
+    assert response.status_code == 200
+    assert b"Bruno" in response.data
+
+
+def test_dogs_page_says_when_no_dogs_match_the_filters(app, client):
+    with app.app_context():
+        bruno_id = dogs.create("Bruno", 3, "Large")
+        dog_tags.create(bruno_id, "personality", "Playful")
+
+    response = client.get("/dogs/?personality=Playful&size=Small")
+
+    assert b"No dogs match those choices" in response.data

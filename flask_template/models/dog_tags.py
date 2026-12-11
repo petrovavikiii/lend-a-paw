@@ -29,3 +29,13 @@ def create(dog_id, kind, value):
     )
     db.commit()
     return cursor.lastrowid
+
+
+def get_personality_values():
+    """The distinct personality types, alphabetically."""
+    db = get_db()
+    rows = db.execute(
+        "SELECT DISTINCT value FROM dog_tag"
+        " WHERE kind = 'personality' ORDER BY value COLLATE NOCASE"
+    ).fetchall()
+    return [row["value"] for row in rows]

@@ -30,3 +30,14 @@ def test_get_by_dog_keeps_personality_and_trait_apart(app):
 def test_get_by_dog_returns_nothing_for_an_unknown_dog(app):
     with app.app_context():
         assert dog_tags.get_by_dog(999) == []
+
+
+def test_get_personality_values_are_unique_and_sorted(app):
+    with app.app_context():
+        bruno_id = dogs.create("Bruno", 3, "Large")
+        luna_id = dogs.create("Luna", 2, "Medium")
+        dog_tags.create(bruno_id, "personality", "Playful")
+        dog_tags.create(bruno_id, "personality", "Calm")
+        dog_tags.create(luna_id, "personality", "Calm")
+        dog_tags.create(bruno_id, "trait", "House-trained")
+        assert dog_tags.get_personality_values() == ["Calm", "Playful"]

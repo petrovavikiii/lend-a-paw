@@ -1,4 +1,4 @@
-from flask_template.models import dogs
+from flask_template.models import dog_tags, dogs
 
 
 def test_get_all_is_empty_at_first(app):
@@ -38,3 +38,45 @@ def test_get_all_is_sorted_by_name(app):
 def test_get_by_id_returns_none_for_an_unknown_dog(app):
     with app.app_context():
         assert dogs.get_by_id(999) is None
+
+
+def test_get_all_filters_by_personality(app):
+    with app.app_context():
+        bruno_id = dogs.create("Bruno", 3, "Large")
+        luna_id = dogs.create("Luna", 2, "Medium")
+        dog_tags.create(bruno_id, "personality", "Playful")
+        dog_tags.create(luna_id, "personality", "Calm")
+        assert [dog["name"] for dog in dogs.get_all(personality="Playful")] == ["Bruno"]
+
+
+def test_get_all_filters_by_size(app):
+    with app.app_context():
+        dogs.create("Bruno", 3, "Large")
+        dogs.create("Bella", 1, "Small")
+        assert [dog["name"] for dog in dogs.get_all(size="Small")] == ["Bella"]
+
+
+def test_get_all_filters_by_age_range(app):
+    with app.app_context():
+        dogs.create("Bella", 1, "Small")
+        dogs.create("Bruno", 3, "Large")
+        dogs.create("Daisy", 8, "Small")
+        assert [dog["name"] for dog in dogs.get_all(min_age=3, max_age=5)] == ["Bruno"]
+
+
+def test_get_all_combines_filters(app):
+    with app.app_context():
+        bruno_id = dogs.create("Bruno", 3, "Large")
+        bella_id = dogs.create("Bella", 1, "Small")
+        dog_tags.create(bruno_id, "personality", "Playful")
+        dog_tags.create(bella_id, "personality", "Playful")
+        names = [
+            dog["name"] for dog in dogs.get_all(personality="Playful", size="Small")
+        ]
+        assert names == ["Bella"]
+
+
+def test_get_all_returns_nothing_when_nothing_matches(app):
+    with app.app_context():
+        dogs.create("Bruno", 3, "Large")
+        assert dogs.get_all(personality="Shy") == []

@@ -4,13 +4,31 @@ from ..db import get_db
 
 SIZES = ("Small", "Medium", "Large")
 
+_SEARCH_SQL = """
+    SELECT id, name, age_years, size, photo, available
+    FROM dog
+    WHERE (? IS NULL OR size = ?)
+      AND (? IS NULL OR age_years >= ?)
+      AND (? IS NULL OR age_years <= ?)
+      AND (
+          ? IS NULL
+          OR EXISTS (
+              SELECT 1 FROM dog_tag
+              WHERE dog_tag.dog_id = dog.id
+                AND dog_tag.kind = 'personality'
+                AND dog_tag.value = ?
+          )
+      )
+    ORDER BY name COLLATE NOCASE
+"""
 
-def get_all():
-    """Every dog, in alphabetical order."""
+
+def get_all(personality=None, size=None, min_age=None, max_age=None):
+    """Every dog matching the chosen filters; every filter is optional."""
     db = get_db()
     return db.execute(
-        "SELECT id, name, age_years, size, photo, available"
-        " FROM dog ORDER BY name COLLATE NOCASE"
+        _SEARCH_SQL,
+        (size, size, min_age, min_age, max_age, max_age, personality, personality),
     ).fetchall()
 
 
