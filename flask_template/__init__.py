@@ -27,6 +27,10 @@ def create_app(test_config=None):
 
     seed.init_app(app)
 
+    from . import translations
+
+    translations.init_app(app)
+
     from .controllers import register_controllers
 
     register_controllers(app)

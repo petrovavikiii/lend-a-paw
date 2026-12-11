@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="{{ current_language }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -9,9 +9,28 @@
 </head>
 <body class="{% block body_class %}{% endblock %}">
     <header class="site-header">
-        <nav class="site-nav" aria-label="Main">
+        <nav class="site-nav" aria-label="{{ t('nav.main') }}">
             <a href="{{ url_for('home.index') }}">Lend a Paw</a>
-            <a href="{{ url_for('dogs.index') }}">Dogs</a>
+            <a href="{{ url_for('dogs.index') }}">{{ t('nav.dogs') }}</a>
+
+            <div class="language-switch" role="group" aria-label="{{ t('nav.language') }}">
+                <a
+                    class="language-link{% if current_language == 'en' %} is-current{% endif %}"
+                    href="{{ url_for('language.switch', language='en') }}"
+                    {% if current_language == 'en' %}aria-current="true"{% endif %}
+                >
+                    <img src="{{ url_for('static', filename='img/flags/en.svg') }}" alt="" width="24" height="16">
+                    {{ t('language.en') }}
+                </a>
+                <a
+                    class="language-link{% if current_language == 'bg' %} is-current{% endif %}"
+                    href="{{ url_for('language.switch', language='bg') }}"
+                    {% if current_language == 'bg' %}aria-current="true"{% endif %}
+                >
+                    <img src="{{ url_for('static', filename='img/flags/bg.svg') }}" alt="" width="24" height="16">
+                    {{ t('language.bg') }}
+                </a>
+            </div>
         </nav>
     </header>
     <main>

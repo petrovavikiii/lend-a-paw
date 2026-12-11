@@ -1,41 +1,30 @@
 {% extends 'base.html' %}
 
-{% block title %}Home{% endblock %}
+{% block title %}{{ t('home.title') }}{% endblock %}
 
 {% block content %}
     <article class="intro">
         <h1>Lend a Paw</h1>
-        <p>A dog shelter with one simple goal: every dog finds the person who is right for it.</p>
+        <p>{{ t('home.lede') }}</p>
 
-        <h2>Who we are</h2>
-        <p>
-            Lend a Paw is a small dog shelter. Many of the dogs who come to us have been
-            lost, left behind, or have simply never had a family of their own. We give
-            them a safe place, the care they need, and a real chance to start again.
-        </p>
+        <h2>{{ t('home.who_heading') }}</h2>
+        <p>{{ t('home.who_body') }}</p>
 
-        <h2>What we do</h2>
+        <h2>{{ t('home.what_heading') }}</h2>
         <ul>
-            <li>We take dogs in when they have nowhere else to go.</li>
-            <li>We look after them: food, warmth, health, and a lot of patience.</li>
-            <li>
-                We get to know each dog — its personality, size and age — so we can help
-                people find a dog whose life fits theirs.
-            </li>
+            <li>{{ t('home.what_1') }}</li>
+            <li>{{ t('home.what_2') }}</li>
+            <li>{{ t('home.what_3') }}</li>
         </ul>
 
-        <h2>Why it matters</h2>
-        <p>
-            A dog is not a prize to be won, but a friend to be understood. That is why we
-            take our time with every match. The right home is one where both the person
-            and the dog can be happy for years, not just for a first hello.
-        </p>
+        <h2>{{ t('home.why_heading') }}</h2>
+        <p>{{ t('home.why_body') }}</p>
 
-        <h2>How adopting works</h2>
+        <h2>{{ t('home.how_heading') }}</h2>
         <ol>
-            <li>Look through the dogs in our care and read what makes each one special.</li>
-            <li>When a dog feels like a match, send us an adoption request.</li>
-            <li>We get in touch to arrange a meeting and see if it is a good fit.</li>
+            <li>{{ t('home.how_1') }}</li>
+            <li>{{ t('home.how_2') }}</li>
+            <li>{{ t('home.how_3') }}</li>
         </ol>
     </article>
 {% endblock %}

@@ -1,4 +1,4 @@
-from . import admin, design_lab, dogs, home
+from . import admin, design_lab, dogs, home, language
 
 
 def register_controllers(app):
@@ -6,4 +6,5 @@ def register_controllers(app):
     app.register_blueprint(home.bp)
     app.register_blueprint(dogs.bp)
     app.register_blueprint(admin.bp)
+    app.register_blueprint(language.bp)
     app.register_blueprint(design_lab.bp)
