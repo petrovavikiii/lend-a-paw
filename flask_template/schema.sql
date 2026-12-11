@@ -2,6 +2,7 @@
 -- Changing a table means running init-db again, which wipes all data;
 -- `seed-db` then fills the empty tables with sample data.
 
+DROP TABLE IF EXISTS staff;
 DROP TABLE IF EXISTS adoption_request;
 DROP TABLE IF EXISTS dog_tag;
 DROP TABLE IF EXISTS dog;
@@ -32,4 +33,13 @@ CREATE TABLE adoption_request (
     name TEXT NOT NULL,
     phone TEXT NOT NULL,
     email TEXT NOT NULL
+);
+
+-- People who can sign in to the shelter's admin area.
+-- password_hash holds a scrambled password, never the password itself.
+CREATE TABLE staff (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    email TEXT NOT NULL UNIQUE,
+    password_hash TEXT NOT NULL,
+    is_owner INTEGER NOT NULL DEFAULT 0
 );

@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+
+{% block title %}Shelter admin{% endblock %}
+
+{% block content %}
+    <section class="admin">
+        <h1>Shelter admin</h1>
+        <p>Signed in as <strong>{{ current_email }}</strong>.</p>
+
+        <h2>Staff accounts</h2>
+        <ul class="admin-list">
+            {% for account in staff_accounts %}
+                <li>
+                    {{ account.email }}
+                    {% if account.is_owner %}<span class="tag">owner</span>{% endif %}
+                </li>
+            {% endfor %}
+        </ul>
+
+        {% if is_owner %}
+            <a class="button-link" href="{{ url_for('admin.add_staff') }}">Add a staff account</a>
+        {% endif %}
+
+        <form class="signout-form" method="post" action="{{ url_for('admin.logout') }}">
+            <button type="submit">Sign out</button>
+        </form>
+    </section>
+{% endblock %}

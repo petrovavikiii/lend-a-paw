@@ -6,8 +6,9 @@ Add a few rows for every new feature here, using the model functions.
 
 import click
 from flask.cli import with_appcontext
+from werkzeug.security import generate_password_hash
 
-from .models import adoption_requests, dog_tags, dogs
+from .models import adoption_requests, dog_tags, dogs, staff
 
 
 def add_dog(name, age_years, size, photo, personality, traits):
@@ -79,6 +80,29 @@ def seed():
     )
 
 
+@click.command("create-owner")
+@click.option("--email", prompt="Email")
+@click.option(
+    "--password",
+    prompt="Password",
+    hide_input=True,
+    confirmation_prompt=True,
+)
+@with_appcontext
+def create_owner_command(email, password):
+    """Create the shelter's first staff account (the owner)."""
+    email = email.strip().lower()
+    if "@" not in email:
+        raise click.ClickException("Please give a valid email address.")
+    if len(password) < 8:
+        raise click.ClickException("The password must be at least 8 characters.")
+    if staff.get_by_email(email) is not None:
+        raise click.ClickException("An account with that email already exists.")
+
+    staff.create(email, generate_password_hash(password), is_owner=True)
+    click.echo(f"Created the owner account for {email}.")
+
+
 @click.command("seed-db")
 @with_appcontext
 def seed_db_command():
@@ -89,3 +113,4 @@ def seed_db_command():
 
 def init_app(app):
     app.cli.add_command(seed_db_command)
+    app.cli.add_command(create_owner_command)
