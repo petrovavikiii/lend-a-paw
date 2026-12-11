@@ -23,6 +23,11 @@ def make_dog(app, name="Nala", age=2, size="Small", photo="", available=True, st
         return dogs.create(name, age, size, photo, available, story)
 
 
+def make_request(app, dog_id, name="Test Person"):
+    with app.app_context():
+        return adoption_requests.create(dog_id, name, "0000000000", "test@example.com")
+
+
 def test_login_page_loads(client):
     response = client.get("/admin/login")
 
@@ -400,3 +405,115 @@ def test_adoption_requests_page_says_when_there_are_none(app, client):
     response = client.get("/admin/requests")
 
     assert b"No adoption requests yet." in response.data
+
+
+def test_request_page_requires_sign_in(client):
+    response = client.get("/admin/requests/1")
+
+    assert response.status_code == 302
+    assert response.headers["Location"].endswith("/admin/login")
+
+
+def test_request_page_suggests_a_reply(app, client):
+    add_staff(app)
+    dog_id = make_dog(app, "Nala")
+    request_id = make_request(app, dog_id)
+    sign_in(client)
+
+    response = client.get(f"/admin/requests/{request_id}")
+
+    assert response.status_code == 200
+    assert b"Reply to Test Person" in response.data
+    assert b"About Nala - Lend a Paw" in response.data
+    assert b"Hello Test Person" in response.data
+
+
+def test_saving_a_reply_keeps_it_and_marks_the_request(app, client):
+    add_staff(app)
+    dog_id = make_dog(app, "Nala")
+    request_id = make_request(app, dog_id)
+    sign_in(client)
+
+    response = client.post(
+        f"/admin/requests/{request_id}",
+        data={"subject": "About Nala", "body": "We would love to meet you."},
+        follow_redirects=True,
+    )
+
+    assert b"Reply saved for Test Person." in response.data
+    assert b"Replied" in response.data
+    with app.app_context():
+        saved = adoption_requests.get_by_id(request_id)
+        assert saved["reply_subject"] == "About Nala"
+        assert saved["reply_body"] == "We would love to meet you."
+        assert saved["replied"] == 1
+
+
+def test_saving_a_reply_with_a_missing_message_is_refused(app, client):
+    add_staff(app)
+    dog_id = make_dog(app, "Nala")
+    request_id = make_request(app, dog_id)
+    sign_in(client)
+
+    response = client.post(
+        f"/admin/requests/{request_id}",
+        data={"subject": "About Nala", "body": ""},
+        follow_redirects=True,
+    )
+
+    assert b"both the subject and the message" in response.data
+    with app.app_context():
+        assert adoption_requests.get_by_id(request_id)["replied"] == 0
+
+
+def test_request_page_returns_404_for_an_unknown_request(app, client):
+    add_staff(app)
+    sign_in(client)
+
+    assert client.get("/admin/requests/999").status_code == 404
+
+
+def test_requests_list_shows_replied_and_waiting(app, client):
+    add_staff(app)
+    dog_id = make_dog(app, "Nala")
+    make_request(app, dog_id, "First Person")
+    replied_id = make_request(app, dog_id, "Second Person")
+    with app.app_context():
+        adoption_requests.save_reply(replied_id, "Hello", "A message.")
+    sign_in(client)
+
+    response = client.get("/admin/requests")
+
+    assert response.status_code == 200
+    assert b"Replied" in response.data
+    assert b"Waiting" in response.data
+
+
+def test_a_request_without_a_reply_has_no_send_button(app, client):
+    add_staff(app)
+    dog_id = make_dog(app, "Nala")
+    request_id = make_request(app, dog_id)
+    sign_in(client)
+
+    response = client.get(f"/admin/requests/{request_id}")
+
+    assert b"Send in email app" not in response.data
+
+
+def test_a_saved_reply_can_be_sent_from_the_email_app(app, client):
+    add_staff(app)
+    dog_id = make_dog(app, "Nala")
+    request_id = make_request(app, dog_id)
+    sign_in(client)
+    client.post(
+        f"/admin/requests/{request_id}",
+        data={"subject": "About Nala", "body": "We would love to meet you."},
+        follow_redirects=True,
+    )
+
+    response = client.get(f"/admin/requests/{request_id}")
+
+    assert b"Send in email app" in response.data
+    assert b"mailto:test@example.com" in response.data
+    assert b"subject=About%20Nala" in response.data
+    assert b"body=We%20would%20love%20to%20meet%20you." in response.data

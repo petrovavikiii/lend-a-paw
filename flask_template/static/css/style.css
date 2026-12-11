@@ -546,6 +546,22 @@ h3 {
     color: var(--color-primary);
 }
 
+.request .dog-status {
+    margin: 0 0 0 0.5rem;
+}
+
+.request .button-link {
+    margin-top: 0.75rem;
+}
+
+.reply-send {
+    margin-top: 1.5rem;
+}
+
+.reply-send .form-hint {
+    margin-top: 0.5rem;
+}
+
 .signout-form {
     margin-top: 2rem;
 }

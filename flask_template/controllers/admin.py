@@ -1,4 +1,5 @@
 import os
+from urllib.parse import quote
 from uuid import uuid4
 
 from flask import (
@@ -25,6 +26,15 @@ ALLOWED_PHOTO_EXTENSIONS = {".jpg", ".jpeg", ".png", ".gif", ".webp"}
 def _tag_values(raw):
     """Turn "Playful, Gentle" into ["Playful", "Gentle"]."""
     return [value.strip() for value in raw.split(",") if value.strip()]
+
+
+def _mailto_link(email, subject, body):
+    """A link that opens the staff member's email app with everything filled in."""
+    return (
+        f"mailto:{quote(email)}"
+        f"?subject={quote(subject, safe='')}"
+        f"&body={quote(body, safe='')}"
+    )
 
 
 def _save_photo(upload):
@@ -117,11 +127,68 @@ def home():
     )
 
 
+SUGGESTED_REPLY = (
+    "Hello {name},\n\n"
+    "Thank you for your interest in adopting {dog}. We would be happy to tell you "
+    "more and arrange a meeting. When would be a good time for you?\n\n"
+    "Best wishes,\nThe Lend a Paw team"
+)
+
+
 @bp.route("/requests")
 def requests_list():
     """Every adoption request, with the dog each person asked about."""
     return render_template(
         "admin/requests.html", requests=adoption_requests.get_all_with_dogs()
+    )
+
+
+@bp.route("/requests/<int:request_id>", methods=("GET", "POST"))
+def request_detail(request_id):
+    """Read one adoption request and write (or update) a reply."""
+    request_row = adoption_requests.get_by_id(request_id)
+    if request_row is None:
+        abort(404)
+
+    suggested_subject = f"About {request_row['dog_name']} - Lend a Paw"
+    suggested_body = SUGGESTED_REPLY.format(
+        name=request_row["name"], dog=request_row["dog_name"]
+    )
+
+    if request.method == "POST":
+        subject = request.form.get("subject", "").strip()
+        body = request.form.get("body", "").strip()
+
+        if not subject or not body:
+            flash("Please fill in both the subject and the message.")
+            return redirect(url_for("admin.request_detail", request_id=request_id))
+
+        adoption_requests.save_reply(request_id, subject, body)
+        flash(f"Reply saved for {request_row['name']}.")
+        return redirect(url_for("admin.request_detail", request_id=request_id))
+
+    replied = request_row["replied"] or 0
+    mailto_link = None
+    if replied:
+        mailto_link = _mailto_link(
+            request_row["email"],
+            request_row["reply_subject"] or suggested_subject,
+            request_row["reply_body"] or suggested_body,
+        )
+
+    return render_template(
+        "admin/request.html",
+        adoption_request={
+            "id": request_row["id"],
+            "name": request_row["name"],
+            "phone": request_row["phone"],
+            "email": request_row["email"],
+            "dog_name": request_row["dog_name"],
+            "replied": replied,
+        },
+        subject=request_row["reply_subject"] or suggested_subject,
+        body=request_row["reply_body"] or suggested_body,
+        mailto_link=mailto_link,
     )
 
 

@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+
+{% block title %}Reply to {{ adoption_request.name }}{% endblock %}
+
+{% block content %}
+    <section class="admin">
+        <a class="back-link" href="{{ url_for('admin.requests_list') }}">← Back to requests</a>
+
+        <h1>Reply to {{ adoption_request.name }}</h1>
+
+        <p>
+            They asked about <strong>{{ adoption_request.dog_name }}</strong>.
+            <span class="dog-status {{ 'is-available' if adoption_request.replied else 'is-adopted' }}">
+                {% if adoption_request.replied %}Replied{% else %}Waiting{% endif %}
+            </span>
+        </p>
+
+        <p class="request-contact">
+            <a href="tel:{{ adoption_request.phone }}">{{ adoption_request.phone }}</a>
+            <a href="mailto:{{ adoption_request.email }}">{{ adoption_request.email }}</a>
+        </p>
+
+        <form class="stack-form" method="post">
+            <div class="form-field">
+                <label for="subject">Subject</label>
+                <input id="subject" name="subject" type="text" value="{{ subject }}" required>
+            </div>
+
+            <div class="form-field">
+                <label for="body">Message</label>
+                <textarea id="body" name="body" rows="10" required>{{ body }}</textarea>
+                <p class="form-hint">
+                    This copy is saved with the request. The next step adds a button
+                    that opens it in your email program.
+                </p>
+            </div>
+
+            <button type="submit">
+                {% if adoption_request.replied %}Update reply{% else %}Save reply{% endif %}
+            </button>
+        </form>
+
+        {% if mailto_link %}
+            <div class="reply-send">
+                <a class="button-link" href="{{ mailto_link }}">Send in email app</a>
+                <p class="form-hint">
+                    This opens your own email program with the saved subject and message.
+                    Nothing is sent until you press send there.
+                </p>
+            </div>
+        {% endif %}
+    </section>
+{% endblock %}

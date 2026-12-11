@@ -91,11 +91,19 @@ def seed():
         "home with plenty of sofa time would make her very happy.",
     )
 
-    adoption_requests.create(
+    bruno_request_id = adoption_requests.create(
         bruno_id, "Sample Person", "0000000000", "sample@example.com"
     )
     adoption_requests.create(
         daisy_id, "Another Sample", "0000000001", "another@example.com"
+    )
+    adoption_requests.save_reply(
+        bruno_request_id,
+        "About Bruno - Lend a Paw",
+        "Hello Sample Person,\n\n"
+        "Thank you for your interest in adopting Bruno. He is a lively, friendly "
+        "dog and we would be glad to arrange a meeting. When would be a good time "
+        "for you?\n\nBest wishes,\nThe Lend a Paw team",
     )
 
 

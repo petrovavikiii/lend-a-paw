@@ -33,7 +33,10 @@ CREATE TABLE adoption_request (
     dog_id INTEGER NOT NULL,
     name TEXT NOT NULL,
     phone TEXT NOT NULL,
-    email TEXT NOT NULL
+    email TEXT NOT NULL,
+    reply_subject TEXT NOT NULL DEFAULT '',
+    reply_body TEXT NOT NULL DEFAULT '',
+    replied INTEGER NOT NULL DEFAULT 0
 );
 
 -- People who can sign in to the shelter's admin area.
