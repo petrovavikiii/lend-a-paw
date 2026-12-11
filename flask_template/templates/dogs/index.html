@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+
+{% block title %}Dogs{% endblock %}
+
+{% block body_class %}dogs{% endblock %}
+
+{% block content %}
+    <section class="dogs-page">
+        <h1>Meet our dogs</h1>
+        <p class="dogs-intro">
+            Every dog here is waiting for the right person. Take your time, read what
+            makes each one special, and see who feels like a good match.
+        </p>
+
+        {% if dogs %}
+            <ul class="dog-grid">
+                {% for dog in dogs %}
+                    <li class="dog-card">
+                        {% if dog.photo %}
+                            <img
+                                class="dog-photo"
+                                src="{{ url_for('static', filename=dog.photo) }}"
+                                alt="Photo of {{ dog.name }}"
+                                width="400"
+                                height="300"
+                                loading="lazy"
+                            >
+                        {% else %}
+                            <div class="dog-photo dog-photo-empty" aria-hidden="true">🐶</div>
+                        {% endif %}
+
+                        <div class="dog-body">
+                            <h2 class="dog-name">{{ dog.name }}</h2>
+
+                            <p class="dog-facts">
+                                <span>{{ dog.age_text }}</span>
+                                <span>{{ dog.size }}</span>
+                            </p>
+
+                            <p class="dog-status {{ 'is-available' if dog.available else 'is-adopted' }}">
+                                {% if dog.available %}
+                                    Available for adoption
+                                {% else %}
+                                    Already has a home
+                                {% endif %}
+                            </p>
+
+                            {% if dog.personality %}
+                                <h3>Personality</h3>
+                                <ul class="tags">
+                                    {% for value in dog.personality %}
+                                        <li class="tag">{{ value }}</li>
+                                    {% endfor %}
+                                </ul>
+                            {% endif %}
+
+                            {% if dog.traits %}
+                                <h3>Traits</h3>
+                                <ul class="tags">
+                                    {% for value in dog.traits %}
+                                        <li class="tag">{{ value }}</li>
+                                    {% endfor %}
+                                </ul>
+                            {% endif %}
+                        </div>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p class="dogs-empty">
+                No dogs are looking for a home right now. Please check back soon.
+            </p>
+        {% endif %}
+    </section>
+{% endblock %}

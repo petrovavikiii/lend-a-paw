@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Illustration of a white dog">
+  <rect width="400" height="300" fill="#fdf0d8"/>
+  <ellipse cx="200" cy="300" rx="135" ry="95" fill="#f2efe9"/>
+  <circle cx="200" cy="150" r="80" fill="#f2efe9"/>
+  <ellipse cx="132" cy="112" rx="26" ry="54" fill="#d9d4cb" transform="rotate(-18 132 112)"/>
+  <ellipse cx="268" cy="112" rx="26" ry="54" fill="#d9d4cb" transform="rotate(18 268 112)"/>
+  <ellipse cx="200" cy="186" rx="44" ry="34" fill="#ffffff"/>
+  <circle cx="172" cy="138" r="9" fill="#2b1d12"/>
+  <circle cx="228" cy="138" r="9" fill="#2b1d12"/>
+  <ellipse cx="200" cy="178" rx="12" ry="8" fill="#2b1d12"/>
+  <path d="M200 186 q -14 16 -32 10 M200 186 q 14 16 32 10" fill="none" stroke="#2b1d12" stroke-width="6" stroke-linecap="round"/>
+  <rect x="150" y="224" width="100" height="16" rx="8" fill="#3b6cf6"/>
+</svg>

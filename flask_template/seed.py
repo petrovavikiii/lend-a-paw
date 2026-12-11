@@ -7,12 +7,68 @@ Add a few rows for every new feature here, using the model functions.
 import click
 from flask.cli import with_appcontext
 
-from .models import messages
+from .models import dog_tags, dogs
+
+
+def add_dog(name, age_years, size, photo, personality, traits):
+    """Add one sample dog with its personality types and traits."""
+    dog_id = dogs.create(name, age_years, size, photo)
+    for value in personality:
+        dog_tags.create(dog_id, "personality", value)
+    for value in traits:
+        dog_tags.create(dog_id, "trait", value)
 
 
 def seed():
-    for name in ("World", "Ada", "Grace"):
-        messages.create(name)
+    """Fill the tables with sample dogs."""
+    add_dog(
+        "Bruno",
+        3,
+        "Large",
+        "img/dogs/bruno.svg",
+        ["Playful", "Gentle"],
+        ["Good with children", "Loves long walks"],
+    )
+    add_dog(
+        "Luna",
+        2,
+        "Medium",
+        "img/dogs/luna.svg",
+        ["Calm", "Affectionate"],
+        ["House-trained", "Good with cats"],
+    )
+    add_dog(
+        "Max",
+        5,
+        "Large",
+        "img/dogs/max.svg",
+        ["Calm", "Loyal"],
+        ["House-trained", "Quiet"],
+    )
+    add_dog(
+        "Bella",
+        1,
+        "Small",
+        "img/dogs/bella.svg",
+        ["Energetic", "Curious"],
+        ["Loves toys", "Needs a garden"],
+    )
+    add_dog(
+        "Rocky",
+        4,
+        "Medium",
+        "img/dogs/rocky.svg",
+        ["Shy", "Gentle"],
+        ["Needs a quiet home", "Good with other dogs"],
+    )
+    add_dog(
+        "Daisy",
+        6,
+        "Small",
+        "img/dogs/daisy.svg",
+        ["Affectionate", "Calm"],
+        ["House-trained", "Loves cuddles"],
+    )
 
 
 @click.command("seed-db")

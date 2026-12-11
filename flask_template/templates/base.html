@@ -3,11 +3,17 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{% block title %}{% endblock %} - My Flask App</title>
+    <title>{% block title %}{% endblock %} - Lend a Paw</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
     {% block head %}{% endblock %}
 </head>
 <body class="{% block body_class %}{% endblock %}">
+    <header class="site-header">
+        <nav class="site-nav" aria-label="Main">
+            <a href="{{ url_for('home.index') }}">Lend a Paw</a>
+            <a href="{{ url_for('dogs.index') }}">Dogs</a>
+        </nav>
+    </header>
     <main>
         {% for text in get_flashed_messages() %}
             <p class="flash" role="status">{{ text }}</p>
