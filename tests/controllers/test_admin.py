@@ -2,7 +2,7 @@ import io
 
 from werkzeug.security import generate_password_hash
 
-from flask_template.models import dog_tags, dogs, staff
+from flask_template.models import adoption_requests, dog_tags, dogs, staff
 
 
 def add_staff(app, email="owner@example.com", password="secret123", is_owner=False):
@@ -361,3 +361,37 @@ def test_changing_a_missing_dogs_availability_is_not_found(app, client):
     response = client.post("/admin/dogs/999/availability")
 
     assert response.status_code == 404
+
+
+def test_adoption_requests_require_sign_in(client):
+    response = client.get("/admin/requests")
+
+    assert response.status_code == 302
+    assert response.headers["Location"].endswith("/admin/login")
+
+
+def test_staff_see_every_adoption_request(app, client):
+    add_staff(app)
+    dog_id = make_dog(app, "Nala")
+    with app.app_context():
+        adoption_requests.create(
+            dog_id, "Test Person", "0000000000", "test@example.com"
+        )
+    sign_in(client)
+
+    response = client.get("/admin/requests")
+
+    assert response.status_code == 200
+    assert b"Test Person" in response.data
+    assert b"Nala" in response.data
+    assert b"0000000000" in response.data
+    assert b"test@example.com" in response.data
+
+
+def test_adoption_requests_page_says_when_there_are_none(app, client):
+    add_staff(app)
+    sign_in(client)
+
+    response = client.get("/admin/requests")
+
+    assert b"No adoption requests yet." in response.data

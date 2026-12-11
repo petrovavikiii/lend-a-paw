@@ -20,6 +20,7 @@
         <div class="admin-actions">
             <a class="button-link" href="{{ url_for('admin.dogs_list') }}">Manage dogs</a>
             <a class="button-link" href="{{ url_for('admin.add_dog') }}">Add a dog</a>
+            <a class="button-link" href="{{ url_for('admin.requests_list') }}">Adoption requests</a>
             {% if is_owner %}
                 <a class="button-link" href="{{ url_for('admin.add_staff') }}">Add a staff account</a>
             {% endif %}

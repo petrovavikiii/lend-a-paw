@@ -15,7 +15,7 @@ from flask import (
 )
 from werkzeug.security import check_password_hash, generate_password_hash
 
-from ..models import dog_tags, dogs, staff
+from ..models import adoption_requests, dog_tags, dogs, staff
 
 bp = Blueprint("admin", __name__, url_prefix="/admin")
 
@@ -113,6 +113,14 @@ def home():
         current_email=g.signed_in["email"],
         is_owner=g.signed_in["is_owner"],
         staff_accounts=staff.get_all(),
+    )
+
+
+@bp.route("/requests")
+def requests_list():
+    """Every adoption request, with the dog each person asked about."""
+    return render_template(
+        "admin/requests.html", requests=adoption_requests.get_all_with_dogs()
     )
 
 

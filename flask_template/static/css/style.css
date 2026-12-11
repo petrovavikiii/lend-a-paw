@@ -436,6 +436,22 @@ h3 {
     border-radius: var(--radius);
 }
 
+/* Adoption requests in the admin. */
+.request-who {
+    margin: 0;
+}
+
+.request-contact {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin: 0.35rem 0 0;
+}
+
+.request-contact a {
+    color: var(--color-primary);
+}
+
 .signout-form {
     margin-top: 2rem;
 }
