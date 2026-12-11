@@ -43,12 +43,14 @@ Build one item at a time, in order. Mark an item done (`[x]`) only when it works
 - [x] 6. Admin dogs: staff add a new dog with its photo, age, size, personality and traits; it appears on the public Dogs page.
 - [x] 7. Admin dogs: staff edit an existing dog's details and mark it adopted or available again.
 - [x] 8. Admin adoption requests: staff see every request with the person's name, phone, email and which dog.
-- [ ] 9. A page for each dog: the visitor clicks a dog's card and sees its own page with a big photo, age, size, personality, traits, status and an Ask to adopt button.
+- [x] 9. A page for each dog: the visitor clicks a dog's card and sees its own page with a big photo, age, size, personality, traits, status and an Ask to adopt button.
 - [ ] 10. A story for each dog: the shelter writes a short story in the admin add and edit forms, and the visitor reads it on the dog's page.
 - [ ] 11. A full-screen photo: clicking the big photo on a dog's page opens it full-screen, and closing brings the visitor back.
+- [ ] 12. Reply to a request: staff open an adoption request and write a subject and message (with a friendly suggested text), and saving keeps a copy in the app and marks the request "Replied".
+- [ ] 13. Send the saved reply: a button on the request opens the staff member's email app with the person's address, the saved subject and message ready to send.
 
 ## Notes for Claude
 
 - Language of this file and of everything shown to the student: English. Code, file names and comments stay in English.
 - Technical design (tables, controllers, templates) is decided by Claude following `CLAUDE.md` and the rules in `.claude/rules/`. Keep explanations to the student in plain, non-technical words.
-- Data model notes (fill in as the design is made): a `dog` table with name, photo, age, size, personality types, traits, a short story and availability; an `adoption_request` table with name, phone, email and the dog it refers to; a `staff` table with email and a safely hashed password, starting with one owner account. Skills may be offered as a separate small table so dogs can have more than one.
+- Data model notes (fill in as the design is made): a `dog` table with name, photo, age, size, personality types, traits, a short story and availability; an `adoption_request` table with name, phone, email, the dog it refers to, and the saved reply (subject, message and a replied mark); a `staff` table with email and a safely hashed password, starting with one owner account. Skills may be offered as a separate small table so dogs can have more than one.

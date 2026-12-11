@@ -85,6 +85,21 @@ def index():
     )
 
 
+@bp.route("/<int:dog_id>")
+def show(dog_id):
+    """One dog's page, with a bigger photo and everything about it."""
+    row = dogs.get_by_id(dog_id)
+    if row is None:
+        abort(404)
+
+    dog = _dog_view(row)
+    tags = dog_tags.get_by_dog(dog_id)
+    dog["personality"] = [tag["value"] for tag in tags if tag["kind"] == "personality"]
+    dog["traits"] = [tag["value"] for tag in tags if tag["kind"] == "trait"]
+
+    return render_template("dogs/show.html", dog=dog)
+
+
 @bp.route("/<int:dog_id>/adopt", methods=("GET", "POST"))
 def adopt(dog_id):
     """Show the adoption form for one dog, then save the request."""

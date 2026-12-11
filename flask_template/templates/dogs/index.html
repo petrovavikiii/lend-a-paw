@@ -62,21 +62,25 @@
             <ul class="dog-grid">
                 {% for dog in dogs %}
                     <li class="dog-card">
-                        {% if dog.photo %}
-                            <img
-                                class="dog-photo"
-                                src="{{ url_for('static', filename=dog.photo) }}"
-                                alt="Photo of {{ dog.name }}"
-                                width="400"
-                                height="300"
-                                loading="lazy"
-                            >
-                        {% else %}
-                            <div class="dog-photo dog-photo-empty" aria-hidden="true">🐶</div>
-                        {% endif %}
+                        <a class="dog-photo-link" href="{{ url_for('dogs.show', dog_id=dog.id) }}">
+                            {% if dog.photo %}
+                                <img
+                                    class="dog-photo"
+                                    src="{{ url_for('static', filename=dog.photo) }}"
+                                    alt="Photo of {{ dog.name }}"
+                                    width="400"
+                                    height="300"
+                                    loading="lazy"
+                                >
+                            {% else %}
+                                <div class="dog-photo dog-photo-empty" aria-hidden="true">🐶</div>
+                            {% endif %}
+                        </a>
 
                         <div class="dog-body">
-                            <h2 class="dog-name">{{ dog.name }}</h2>
+                            <h2 class="dog-name">
+                                <a href="{{ url_for('dogs.show', dog_id=dog.id) }}">{{ dog.name }}</a>
+                            </h2>
 
                             <p class="dog-facts">
                                 <span>{{ dog.age_text }}</span>

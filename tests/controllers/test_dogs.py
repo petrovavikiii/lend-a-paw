@@ -171,3 +171,44 @@ def test_adopting_with_a_bad_email_saves_nothing(app, client):
     assert b"Please fill in your name" in response.data
     with app.app_context():
         assert adoption_requests.get_all() == []
+
+
+def test_dog_page_shows_everything_about_a_dog(app, client):
+    with app.app_context():
+        dog_id = dogs.create("Bruno", 3, "Large", "img/dogs/bruno.svg")
+        dog_tags.create(dog_id, "personality", "Playful")
+        dog_tags.create(dog_id, "trait", "Good with children")
+
+    response = client.get(f"/dogs/{dog_id}")
+
+    assert response.status_code == 200
+    assert b"Bruno" in response.data
+    assert b"3 years old" in response.data
+    assert b"Large" in response.data
+    assert b"Playful" in response.data
+    assert b"Good with children" in response.data
+    assert b"Available for adoption" in response.data
+    assert b"Ask to adopt" in response.data
+
+
+def test_dog_page_marks_a_dog_that_already_has_a_home(app, client):
+    with app.app_context():
+        dog_id = dogs.create("Max", 5, "Large", available=False)
+
+    response = client.get(f"/dogs/{dog_id}")
+
+    assert b"Already has a home" in response.data
+    assert b"Ask to adopt" not in response.data
+
+
+def test_dog_page_returns_404_for_an_unknown_dog(client):
+    assert client.get("/dogs/999").status_code == 404
+
+
+def test_dogs_page_links_to_each_dog_page(app, client):
+    with app.app_context():
+        dog_id = dogs.create("Bruno", 3, "Large")
+
+    response = client.get("/dogs/")
+
+    assert f'href="/dogs/{dog_id}"'.encode() in response.data

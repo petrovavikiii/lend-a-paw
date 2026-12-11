@@ -274,6 +274,20 @@ h3 {
     font-weight: 600;
 }
 
+.dog-photo-link {
+    display: block;
+}
+
+.dog-name a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.dog-name a:hover,
+.dog-name a:focus-visible {
+    text-decoration: underline;
+}
+
 .dog-adopt-link {
     display: inline-block;
     margin-top: 1rem;
@@ -434,6 +448,61 @@ h3 {
     object-fit: cover;
     margin: 0 0 1.5rem;
     border-radius: var(--radius);
+}
+
+/* One dog's page. */
+.dog-page {
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+.dog-profile {
+    overflow: hidden;
+    background: var(--color-surface);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+}
+
+.dog-profile-photo {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    margin: 0;
+    background: var(--color-bg);
+}
+
+.dog-profile-body {
+    padding: 1.5rem;
+}
+
+.dog-profile-body h1 {
+    margin: 0;
+}
+
+.dog-profile-body h2 {
+    margin: 1.25rem 0 0;
+    color: var(--color-muted);
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+@media (min-width: 800px) {
+    .dog-profile {
+        display: grid;
+        grid-template-columns: 1.1fr 1fr;
+    }
+
+    .dog-profile-photo {
+        height: 100%;
+        aspect-ratio: auto;
+    }
+
+    .dog-profile-body {
+        align-self: center;
+        padding: 2rem;
+    }
 }
 
 /* Adoption requests in the admin. */
