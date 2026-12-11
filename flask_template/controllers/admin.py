@@ -46,6 +46,23 @@ def _save_photo(upload):
     return f"img/uploads/{filename}"
 
 
+def _dog_form_fields():
+    """Read and tidy the dog form; returns (values, is_valid)."""
+    values = {
+        "name": request.form.get("name", "").strip(),
+        "age_text": request.form.get("age", "").strip(),
+        "size": request.form.get("size", "").strip(),
+        "personality": _tag_values(request.form.get("personality", "")),
+        "traits": _tag_values(request.form.get("traits", "")),
+    }
+    is_valid = (
+        bool(values["name"])
+        and values["age_text"].isdigit()
+        and values["size"] in dogs.SIZES
+    )
+    return values, is_valid
+
+
 @bp.before_request
 def load_signed_in_staff():
     """Remember the signed-in staff member and lock the rest of the area."""
@@ -124,17 +141,27 @@ def add_staff():
     return render_template("admin/add_staff.html")
 
 
+@bp.route("/dogs")
+def dogs_list():
+    """List every dog, with a way to edit it or change its availability."""
+    dog_list = [
+        {
+            "id": row["id"],
+            "name": row["name"],
+            "size": row["size"],
+            "available": row["available"],
+        }
+        for row in dogs.get_all()
+    ]
+    return render_template("admin/dogs.html", dogs=dog_list)
+
+
 @bp.route("/dogs/add", methods=("GET", "POST"))
 def add_dog():
     """Let signed-in staff add a dog to the public dogs page."""
     if request.method == "POST":
-        name = request.form.get("name", "").strip()
-        age_text = request.form.get("age", "").strip()
-        size = request.form.get("size", "").strip()
-        personality = _tag_values(request.form.get("personality", ""))
-        traits = _tag_values(request.form.get("traits", ""))
-
-        if not name or not age_text.isdigit() or size not in dogs.SIZES:
+        values, is_valid = _dog_form_fields()
+        if not is_valid:
             flash("Please fill in the dog's name, a whole-number age and a size.")
             return redirect(url_for("admin.add_dog"))
 
@@ -143,13 +170,81 @@ def add_dog():
             flash("Please choose a JPG, PNG, GIF or WebP picture.")
             return redirect(url_for("admin.add_dog"))
 
-        dog_id = dogs.create(name, int(age_text), size, photo_path)
-        for value in personality:
+        dog_id = dogs.create(
+            values["name"], int(values["age_text"]), values["size"], photo_path
+        )
+        for value in values["personality"]:
             dog_tags.create(dog_id, "personality", value)
-        for value in traits:
+        for value in values["traits"]:
             dog_tags.create(dog_id, "trait", value)
 
-        flash(f"{name} was added to the dogs page.")
+        flash(f"{values['name']} was added to the dogs page.")
         return redirect(url_for("dogs.index"))
 
     return render_template("admin/add_dog.html", sizes=dogs.SIZES)
+
+
+@bp.route("/dogs/<int:dog_id>/edit", methods=("GET", "POST"))
+def edit_dog(dog_id):
+    """Change a dog's details, including its personality and traits."""
+    row = dogs.get_by_id(dog_id)
+    if row is None:
+        abort(404)
+
+    tags = dog_tags.get_by_dog(dog_id)
+    personality = [tag["value"] for tag in tags if tag["kind"] == "personality"]
+    traits = [tag["value"] for tag in tags if tag["kind"] == "trait"]
+
+    if request.method == "POST":
+        values, is_valid = _dog_form_fields()
+        if not is_valid:
+            flash("Please fill in the dog's name, a whole-number age and a size.")
+            return redirect(url_for("admin.edit_dog", dog_id=dog_id))
+
+        photo_path = _save_photo(request.files.get("photo"))
+        if photo_path is None:
+            flash("Please choose a JPG, PNG, GIF or WebP picture.")
+            return redirect(url_for("admin.edit_dog", dog_id=dog_id))
+        if not photo_path:
+            photo_path = row["photo"]
+
+        dogs.update(
+            dog_id, values["name"], int(values["age_text"]), values["size"], photo_path
+        )
+        dog_tags.delete_for_dog(dog_id)
+        for value in values["personality"]:
+            dog_tags.create(dog_id, "personality", value)
+        for value in values["traits"]:
+            dog_tags.create(dog_id, "trait", value)
+
+        flash(f"{values['name']}'s details were saved.")
+        return redirect(url_for("admin.dogs_list"))
+
+    return render_template(
+        "admin/edit_dog.html",
+        dog={
+            "id": row["id"],
+            "name": row["name"],
+            "age": row["age_years"],
+            "size": row["size"],
+            "photo": row["photo"],
+        },
+        personality=", ".join(personality),
+        traits=", ".join(traits),
+        sizes=dogs.SIZES,
+    )
+
+
+@bp.route("/dogs/<int:dog_id>/availability", methods=("POST",))
+def toggle_availability(dog_id):
+    """Take a dog off the adoption list, or put it back on it."""
+    row = dogs.get_by_id(dog_id)
+    if row is None:
+        abort(404)
+
+    dogs.set_available(dog_id, not row["available"])
+    if row["available"]:
+        flash(f"{row['name']} is now marked as adopted.")
+    else:
+        flash(f"{row['name']} is available for adoption again.")
+    return redirect(url_for("admin.dogs_list"))

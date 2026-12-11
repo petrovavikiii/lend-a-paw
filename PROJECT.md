@@ -42,7 +42,7 @@ Build one item at a time, in order. Mark an item done (`[x]`) only when it works
 - [x] 4. Ask to adopt: the visitor clicks "Ask to adopt" on a dog, fills in their name, phone and email, and the shelter receives the request.
 - [x] 5. Staff accounts: one starter owner account, a sign-in and sign-out page, and the admin area stays locked to signed-in staff. The owner can add accounts for colleagues.
 - [x] 6. Admin dogs: staff add a new dog with its photo, age, size, personality and traits; it appears on the public Dogs page.
-- [ ] 7. Admin dogs: staff edit an existing dog's details and mark it adopted or available again.
+- [x] 7. Admin dogs: staff edit an existing dog's details and mark it adopted or available again.
 - [ ] 8. Admin adoption requests: staff see every request with the person's name, phone, email and which dog.
 
 ## Notes for Claude

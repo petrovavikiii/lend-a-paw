@@ -41,3 +41,14 @@ def test_get_personality_values_are_unique_and_sorted(app):
         dog_tags.create(luna_id, "personality", "Calm")
         dog_tags.create(bruno_id, "trait", "House-trained")
         assert dog_tags.get_personality_values() == ["Calm", "Playful"]
+
+
+def test_delete_for_dog_removes_only_that_dogs_tags(app):
+    with app.app_context():
+        bruno_id = dogs.create("Bruno", 3, "Large")
+        luna_id = dogs.create("Luna", 2, "Medium")
+        dog_tags.create(bruno_id, "personality", "Playful")
+        dog_tags.create(luna_id, "personality", "Calm")
+        dog_tags.delete_for_dog(bruno_id)
+        assert dog_tags.get_by_dog(bruno_id) == []
+        assert len(dog_tags.get_by_dog(luna_id)) == 1

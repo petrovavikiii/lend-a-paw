@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage dogs{% endblock %}
+
+{% block content %}
+    <section class="admin">
+        <a class="back-link" href="{{ url_for('admin.home') }}">← Back to admin</a>
+
+        <h1>Manage dogs</h1>
+        <p>
+            Edit a dog's details, or mark a dog as adopted when it finds a home.
+            The public Dogs page changes straight away.
+        </p>
+
+        {% if dogs %}
+            <ul class="admin-list">
+                {% for dog in dogs %}
+                    <li class="admin-dog">
+                        <div class="admin-dog-info">
+                            <strong>{{ dog.name }}</strong>
+                            <span class="admin-dog-size">{{ dog.size }}</span>
+                            <span class="dog-status {{ 'is-available' if dog.available else 'is-adopted' }}">
+                                {% if dog.available %}Available{% else %}Adopted{% endif %}
+                            </span>
+                        </div>
+
+                        <div class="admin-dog-actions">
+                            <a class="button-link" href="{{ url_for('admin.edit_dog', dog_id=dog.id) }}">Edit</a>
+                            <form method="post" action="{{ url_for('admin.toggle_availability', dog_id=dog.id) }}">
+                                <button type="submit" class="secondary-button">
+                                    {% if dog.available %}Mark as adopted{% else %}Mark as available{% endif %}
+                                </button>
+                            </form>
+                        </div>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p>No dogs yet. <a href="{{ url_for('admin.add_dog') }}">Add the first one</a>.</p>
+        {% endif %}
+
+        <div class="admin-actions">
+            <a class="button-link" href="{{ url_for('admin.add_dog') }}">Add a dog</a>
+        </div>
+    </section>
+{% endblock %}

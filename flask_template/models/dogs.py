@@ -51,3 +51,23 @@ def create(name, age_years, size, photo="", available=True):
     )
     db.commit()
     return cursor.lastrowid
+
+
+def update(dog_id, name, age_years, size, photo):
+    """Change a dog's name, age, size and photo."""
+    db = get_db()
+    db.execute(
+        "UPDATE dog SET name = ?, age_years = ?, size = ?, photo = ? WHERE id = ?",
+        (name, age_years, size, photo, dog_id),
+    )
+    db.commit()
+
+
+def set_available(dog_id, available):
+    """Mark a dog as adopted (False) or available for adoption again (True)."""
+    db = get_db()
+    db.execute(
+        "UPDATE dog SET available = ? WHERE id = ?",
+        (int(available), dog_id),
+    )
+    db.commit()

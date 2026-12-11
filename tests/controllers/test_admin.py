@@ -18,6 +18,11 @@ def sign_in(client, email="owner@example.com", password="secret123"):
     )
 
 
+def make_dog(app, name="Nala", age=2, size="Small", photo="", available=True):
+    with app.app_context():
+        return dogs.create(name, age, size, photo, available)
+
+
 def test_login_page_loads(client):
     response = client.get("/admin/login")
 
@@ -208,3 +213,151 @@ def test_adding_a_dog_with_a_bad_photo_type_is_refused(app, client):
     assert b"JPG, PNG, GIF or WebP" in response.data
     with app.app_context():
         assert dogs.get_all() == []
+
+
+def test_manage_dogs_requires_sign_in(client):
+    response = client.get("/admin/dogs")
+
+    assert response.status_code == 302
+    assert response.headers["Location"].endswith("/admin/login")
+
+
+def test_staff_see_every_dog_with_actions(app, client):
+    add_staff(app)
+    make_dog(app)
+    sign_in(client)
+
+    response = client.get("/admin/dogs")
+
+    assert response.status_code == 200
+    assert b"Nala" in response.data
+    assert b"Edit" in response.data
+    assert b"Mark as adopted" in response.data
+
+
+def test_edit_page_comes_prefilled(app, client):
+    add_staff(app)
+    dog_id = make_dog(app)
+    with app.app_context():
+        dog_tags.create(dog_id, "personality", "Playful")
+        dog_tags.create(dog_id, "trait", "Loves cuddles")
+    sign_in(client)
+
+    response = client.get(f"/admin/dogs/{dog_id}/edit")
+
+    assert response.status_code == 200
+    assert b'value="Nala"' in response.data
+    assert b'value="2"' in response.data
+    assert b'value="Playful"' in response.data
+    assert b'value="Loves cuddles"' in response.data
+
+
+def test_editing_a_dog_saves_the_changes(app, client):
+    add_staff(app)
+    dog_id = make_dog(app)
+    with app.app_context():
+        dog_tags.create(dog_id, "personality", "Playful")
+    sign_in(client)
+
+    response = client.post(
+        f"/admin/dogs/{dog_id}/edit",
+        data={
+            "name": "Nala II",
+            "age": "3",
+            "size": "Medium",
+            "personality": "Calm, Shy",
+            "traits": "Quiet",
+        },
+        follow_redirects=True,
+    )
+
+    assert b"Nala II" in response.data
+    assert b"details were saved." in response.data
+    with app.app_context():
+        dog = dogs.get_by_id(dog_id)
+        assert dog["name"] == "Nala II"
+        assert dog["age_years"] == 3
+        assert dog["size"] == "Medium"
+        tags = dog_tags.get_by_dog(dog_id)
+        assert [tag["value"] for tag in tags] == ["Calm", "Shy", "Quiet"]
+
+
+def test_editing_without_a_new_photo_keeps_the_old_one(app, client):
+    add_staff(app)
+    dog_id = make_dog(app, photo="img/dogs/bruno.svg")
+    sign_in(client)
+
+    client.post(
+        f"/admin/dogs/{dog_id}/edit",
+        data={"name": "Nala", "age": "2", "size": "Small"},
+        follow_redirects=True,
+    )
+
+    with app.app_context():
+        assert dogs.get_by_id(dog_id)["photo"] == "img/dogs/bruno.svg"
+
+
+def test_editing_with_a_new_photo_replaces_it(app, client):
+    add_staff(app)
+    dog_id = make_dog(app, photo="img/dogs/bruno.svg")
+    sign_in(client)
+
+    client.post(
+        f"/admin/dogs/{dog_id}/edit",
+        data={
+            "name": "Nala",
+            "age": "2",
+            "size": "Small",
+            "photo": (io.BytesIO(b"fake picture"), "nala.png"),
+        },
+        content_type="multipart/form-data",
+        follow_redirects=True,
+    )
+
+    with app.app_context():
+        assert dogs.get_by_id(dog_id)["photo"].startswith("img/uploads/")
+
+
+def test_editing_an_unknown_dog_is_not_found(app, client):
+    add_staff(app)
+    sign_in(client)
+
+    response = client.get("/admin/dogs/999/edit")
+
+    assert response.status_code == 404
+
+
+def test_marking_a_dog_adopted_changes_its_status(app, client):
+    add_staff(app)
+    dog_id = make_dog(app)
+    sign_in(client)
+
+    response = client.post(f"/admin/dogs/{dog_id}/availability", follow_redirects=True)
+
+    assert b"Nala is now marked as adopted." in response.data
+    with app.app_context():
+        assert dogs.get_by_id(dog_id)["available"] == 0
+
+    public_page = client.get("/dogs/")
+    assert b"Already has a home" in public_page.data
+
+
+def test_marking_a_dog_available_again_changes_its_status(app, client):
+    add_staff(app)
+    dog_id = make_dog(app, available=False)
+    sign_in(client)
+
+    response = client.post(f"/admin/dogs/{dog_id}/availability", follow_redirects=True)
+
+    assert b"Nala is available for adoption again." in response.data
+    with app.app_context():
+        assert dogs.get_by_id(dog_id)["available"] == 1
+
+
+def test_changing_a_missing_dogs_availability_is_not_found(app, client):
+    add_staff(app)
+    sign_in(client)
+
+    response = client.post("/admin/dogs/999/availability")
+
+    assert response.status_code == 404

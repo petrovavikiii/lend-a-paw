@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+
+{% block title %}Edit {{ dog.name }}{% endblock %}
+
+{% block content %}
+    <section class="admin">
+        <a class="back-link" href="{{ url_for('admin.dogs_list') }}">← Back to the dog list</a>
+
+        <h1>Edit {{ dog.name }}</h1>
+
+        {% if dog.photo %}
+            <img
+                class="current-photo"
+                src="{{ url_for('static', filename=dog.photo) }}"
+                alt="Current photo of {{ dog.name }}"
+                width="400"
+                height="300"
+            >
+        {% endif %}
+
+        <form class="stack-form" method="post" enctype="multipart/form-data">
+            <div class="form-field">
+                <label for="name">Name</label>
+                <input id="name" name="name" type="text" value="{{ dog.name }}" required>
+            </div>
+
+            <div class="form-field">
+                <label for="age">Age in years</label>
+                <input id="age" name="age" type="number" min="0" step="1" value="{{ dog.age }}" required>
+            </div>
+
+            <div class="form-field">
+                <label for="size">Size</label>
+                <select id="size" name="size" required>
+                    {% for size in sizes %}
+                        <option value="{{ size }}"{% if size == dog.size %} selected{% endif %}>{{ size }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-field">
+                <label for="photo">New photo</label>
+                <input id="photo" name="photo" type="file" accept="image/*">
+                <p class="form-hint">Leave this empty to keep the current picture.</p>
+            </div>
+
+            <div class="form-field">
+                <label for="personality">Personality types</label>
+                <input id="personality" name="personality" type="text" value="{{ personality }}">
+                <p class="form-hint">Separate them with commas.</p>
+            </div>
+
+            <div class="form-field">
+                <label for="traits">Traits</label>
+                <input id="traits" name="traits" type="text" value="{{ traits }}">
+                <p class="form-hint">Separate them with commas.</p>
+            </div>
+
+            <button type="submit">Save changes</button>
+        </form>
+    </section>
+{% endblock %}

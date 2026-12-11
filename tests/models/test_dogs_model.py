@@ -80,3 +80,28 @@ def test_get_all_returns_nothing_when_nothing_matches(app):
     with app.app_context():
         dogs.create("Bruno", 3, "Large")
         assert dogs.get_all(personality="Shy") == []
+
+
+def test_update_changes_a_dogs_details(app):
+    with app.app_context():
+        dog_id = dogs.create("Bruno", 3, "Large", "img/dogs/bruno.svg")
+        dogs.update(dog_id, "Bruno Jr", 4, "Medium", "img/dogs/max.svg")
+        dog = dogs.get_by_id(dog_id)
+        assert dog["name"] == "Bruno Jr"
+        assert dog["age_years"] == 4
+        assert dog["size"] == "Medium"
+        assert dog["photo"] == "img/dogs/max.svg"
+
+
+def test_set_available_marks_a_dog_adopted(app):
+    with app.app_context():
+        dog_id = dogs.create("Bruno", 3, "Large")
+        dogs.set_available(dog_id, False)
+        assert dogs.get_by_id(dog_id)["available"] == 0
+
+
+def test_set_available_brings_a_dog_back(app):
+    with app.app_context():
+        dog_id = dogs.create("Bruno", 3, "Large", available=False)
+        dogs.set_available(dog_id, True)
+        assert dogs.get_by_id(dog_id)["available"] == 1

@@ -39,3 +39,10 @@ def get_personality_values():
         " WHERE kind = 'personality' ORDER BY value COLLATE NOCASE"
     ).fetchall()
     return [row["value"] for row in rows]
+
+
+def delete_for_dog(dog_id):
+    """Remove every personality and trait of a dog, so they can be replaced."""
+    db = get_db()
+    db.execute("DELETE FROM dog_tag WHERE dog_id = ?", (dog_id,))
+    db.commit()
