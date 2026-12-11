@@ -1,6 +1,8 @@
+import io
+
 from werkzeug.security import generate_password_hash
 
-from flask_template.models import staff
+from flask_template.models import dog_tags, dogs, staff
 
 
 def add_staff(app, email="owner@example.com", password="secret123", is_owner=False):
@@ -46,6 +48,7 @@ def test_staff_can_sign_in(app, client):
     assert response.status_code == 200
     assert b"Shelter admin" in response.data
     assert b"owner@example.com" in response.data
+    assert b"Add a dog" in response.data
 
 
 def test_signing_out_locks_the_admin_area_again(app, client):
@@ -111,3 +114,97 @@ def test_adding_staff_with_a_short_password_is_refused(app, client):
     assert b"password of at least 8 characters" in response.data
     with app.app_context():
         assert staff.get_by_email("colleague@example.com") is None
+
+
+def test_adding_a_dog_requires_sign_in(client):
+    response = client.get("/admin/dogs/add")
+
+    assert response.status_code == 302
+    assert response.headers["Location"].endswith("/admin/login")
+
+
+def test_staff_can_add_a_dog(app, client):
+    add_staff(app, is_owner=True)
+    sign_in(client)
+
+    response = client.post(
+        "/admin/dogs/add",
+        data={
+            "name": "Nala",
+            "age": "2",
+            "size": "Small",
+            "personality": "Playful, Curious",
+            "traits": "Loves cuddles",
+            "photo": (io.BytesIO(b"fake picture"), "nala.png"),
+        },
+        content_type="multipart/form-data",
+        follow_redirects=True,
+    )
+
+    assert b"Nala was added to the dogs page." in response.data
+    assert b"Nala" in response.data
+    with app.app_context():
+        saved = dogs.get_all()[0]
+        assert saved["name"] == "Nala"
+        assert saved["age_years"] == 2
+        assert saved["size"] == "Small"
+        assert saved["photo"].startswith("img/uploads/")
+        tags = dog_tags.get_by_dog(saved["id"])
+        assert [tag["value"] for tag in tags] == [
+            "Playful",
+            "Curious",
+            "Loves cuddles",
+        ]
+
+
+def test_adding_a_dog_without_a_photo_still_works(app, client):
+    add_staff(app)
+    sign_in(client)
+
+    response = client.post(
+        "/admin/dogs/add",
+        data={"name": "Nala", "age": "2", "size": "Small"},
+        content_type="multipart/form-data",
+        follow_redirects=True,
+    )
+
+    assert b"Nala was added to the dogs page." in response.data
+    with app.app_context():
+        assert dogs.get_all()[0]["photo"] == ""
+
+
+def test_adding_a_dog_with_a_bad_age_is_refused(app, client):
+    add_staff(app)
+    sign_in(client)
+
+    response = client.post(
+        "/admin/dogs/add",
+        data={"name": "Nala", "age": "two", "size": "Small"},
+        content_type="multipart/form-data",
+        follow_redirects=True,
+    )
+
+    assert b"whole-number age" in response.data
+    with app.app_context():
+        assert dogs.get_all() == []
+
+
+def test_adding_a_dog_with_a_bad_photo_type_is_refused(app, client):
+    add_staff(app)
+    sign_in(client)
+
+    response = client.post(
+        "/admin/dogs/add",
+        data={
+            "name": "Nala",
+            "age": "2",
+            "size": "Small",
+            "photo": (io.BytesIO(b"not a picture"), "nala.txt"),
+        },
+        content_type="multipart/form-data",
+        follow_redirects=True,
+    )
+
+    assert b"JPG, PNG, GIF or WebP" in response.data
+    with app.app_context():
+        assert dogs.get_all() == []

@@ -1,6 +1,10 @@
+import os
+from uuid import uuid4
+
 from flask import (
     Blueprint,
     abort,
+    current_app,
     flash,
     g,
     redirect,
@@ -11,9 +15,35 @@ from flask import (
 )
 from werkzeug.security import check_password_hash, generate_password_hash
 
-from ..models import staff
+from ..models import dog_tags, dogs, staff
 
 bp = Blueprint("admin", __name__, url_prefix="/admin")
+
+ALLOWED_PHOTO_EXTENSIONS = {".jpg", ".jpeg", ".png", ".gif", ".webp"}
+
+
+def _tag_values(raw):
+    """Turn "Playful, Gentle" into ["Playful", "Gentle"]."""
+    return [value.strip() for value in raw.split(",") if value.strip()]
+
+
+def _save_photo(upload):
+    """Save an uploaded photo and return its path in static/.
+
+    Returns "" when no photo was chosen and None when the file is not a picture.
+    """
+    if upload is None or not upload.filename:
+        return ""
+
+    extension = os.path.splitext(upload.filename)[1].lower()
+    if extension not in ALLOWED_PHOTO_EXTENSIONS:
+        return None
+
+    filename = f"{uuid4().hex}{extension}"
+    folder = current_app.config["UPLOAD_FOLDER"]
+    os.makedirs(folder, exist_ok=True)
+    upload.save(os.path.join(folder, filename))
+    return f"img/uploads/{filename}"
 
 
 @bp.before_request
@@ -92,3 +122,34 @@ def add_staff():
         return redirect(url_for("admin.home"))
 
     return render_template("admin/add_staff.html")
+
+
+@bp.route("/dogs/add", methods=("GET", "POST"))
+def add_dog():
+    """Let signed-in staff add a dog to the public dogs page."""
+    if request.method == "POST":
+        name = request.form.get("name", "").strip()
+        age_text = request.form.get("age", "").strip()
+        size = request.form.get("size", "").strip()
+        personality = _tag_values(request.form.get("personality", ""))
+        traits = _tag_values(request.form.get("traits", ""))
+
+        if not name or not age_text.isdigit() or size not in dogs.SIZES:
+            flash("Please fill in the dog's name, a whole-number age and a size.")
+            return redirect(url_for("admin.add_dog"))
+
+        photo_path = _save_photo(request.files.get("photo"))
+        if photo_path is None:
+            flash("Please choose a JPG, PNG, GIF or WebP picture.")
+            return redirect(url_for("admin.add_dog"))
+
+        dog_id = dogs.create(name, int(age_text), size, photo_path)
+        for value in personality:
+            dog_tags.create(dog_id, "personality", value)
+        for value in traits:
+            dog_tags.create(dog_id, "trait", value)
+
+        flash(f"{name} was added to the dogs page.")
+        return redirect(url_for("dogs.index"))
+
+    return render_template("admin/add_dog.html", sizes=dogs.SIZES)
