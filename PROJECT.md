@@ -49,7 +49,7 @@ Build one item at a time, in order. Mark an item done (`[x]`) only when it works
 - [x] 12. Reply to a request: staff open an adoption request and write a subject and message (with a friendly suggested text), and saving keeps a copy in the app and marks the request "Replied".
 - [x] 13. Send the saved reply: a button on the request opens the staff member's email app with the person's address, the saved subject and message ready to send.
 - [x] 14. Language switch: a header control with a small flag icon for English and Български, starting from the visitor's browser language and remembering the choice, with the home page and shared navigation in both languages.
-- [ ] 15. Translated dogs pages: the dogs list, filters, each dog's profile and the adoption form, including their labels and messages, in both languages.
+- [x] 15. Translated dogs pages: the dogs list, filters, each dog's profile and the adoption form, including their labels and messages, in both languages.
 - [ ] 16. Translated admin pages: sign-in, admin home, the dog forms, adoption requests and their messages, in both languages.
 - [ ] 17. Bulgarian dog content: each dog gets a Bulgarian story, personality types and traits written in the admin forms; the dog page and filters follow the chosen language.
 

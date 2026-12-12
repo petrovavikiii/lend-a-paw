@@ -6,7 +6,7 @@
 
 {% block content %}
     <section class="dog-page">
-        <a class="back-link" href="{{ url_for('dogs.index') }}">← All dogs</a>
+        <a class="back-link" href="{{ url_for('dogs.index') }}">← {{ t('dogs.all_dogs') }}</a>
 
         <article class="dog-profile">
             {% if dog.photo %}
@@ -18,7 +18,7 @@
                     <img
                         class="dog-profile-photo"
                         src="{{ url_for('static', filename=dog.photo) }}"
-                        alt="Photo of {{ dog.name }}"
+                        alt="{{ t('dogs.photo_alt', name=dog.name) }}"
                         width="800"
                         height="600"
                     >
@@ -32,24 +32,24 @@
 
                 <p class="dog-facts">
                     <span>{{ dog.age_text }}</span>
-                    <span>{{ dog.size }}</span>
+                    <span>{{ dog.size_text }}</span>
                 </p>
 
                 <p class="dog-status {{ 'is-available' if dog.available else 'is-adopted' }}">
                     {% if dog.available %}
-                        Available for adoption
+                        {{ t('dogs.available') }}
                     {% else %}
-                        Already has a home
+                        {{ t('dogs.adopted') }}
                     {% endif %}
                 </p>
 
                 {% if dog.story %}
-                    <h2>About {{ dog.name }}</h2>
+                    <h2>{{ t('dogs.about', name=dog.name) }}</h2>
                     <p class="dog-story">{{ dog.story }}</p>
                 {% endif %}
 
                 {% if dog.personality %}
-                    <h2>Personality</h2>
+                    <h2>{{ t('dogs.personality') }}</h2>
                     <ul class="tags">
                         {% for value in dog.personality %}
                             <li class="tag">{{ value }}</li>
@@ -58,7 +58,7 @@
                 {% endif %}
 
                 {% if dog.traits %}
-                    <h2>Traits</h2>
+                    <h2>{{ t('dogs.traits') }}</h2>
                     <ul class="tags">
                         {% for value in dog.traits %}
                             <li class="tag">{{ value }}</li>
@@ -68,7 +68,7 @@
 
                 {% if dog.available %}
                     <a class="dog-adopt-link" href="{{ url_for('dogs.adopt', dog_id=dog.id) }}">
-                        Ask to adopt {{ dog.name }}
+                        {{ t('dogs.ask_to_adopt_name', name=dog.name) }}
                     </a>
                 {% endif %}
             </div>

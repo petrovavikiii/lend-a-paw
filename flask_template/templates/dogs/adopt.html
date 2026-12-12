@@ -1,45 +1,44 @@
 {% extends 'base.html' %}
 
-{% block title %}Ask to adopt {{ dog.name }}{% endblock %}
+{% block title %}{{ t('dogs.ask_to_adopt_name', name=dog.name) }}{% endblock %}
 
 {% block content %}
     <section class="adopt">
-        <a class="back-link" href="{{ url_for('dogs.index') }}">← Back to all dogs</a>
+        <a class="back-link" href="{{ url_for('dogs.index') }}">← {{ t('adopt.back') }}</a>
 
-        <h1>Ask to adopt {{ dog.name }}</h1>
+        <h1>{{ t('dogs.ask_to_adopt_name', name=dog.name) }}</h1>
 
         {% if dog.photo %}
             <img
                 class="adopt-photo"
                 src="{{ url_for('static', filename=dog.photo) }}"
-                alt="Photo of {{ dog.name }}"
+                alt="{{ t('dogs.photo_alt', name=dog.name) }}"
                 width="400"
                 height="300"
             >
         {% endif %}
 
         <p>
-            {{ dog.name }} is {{ dog.age_text }} and {{ dog.size|lower }} in size.
-            Tell us how to reach you and we will get in touch to arrange a meeting.
+            {{ t('adopt.intro', name=dog.name, age=dog.age_text, size=dog.size_text|lower) }}
         </p>
 
         <form class="adopt-form" method="post">
             <div class="form-field">
-                <label for="name">Your name</label>
+                <label for="name">{{ t('adopt.name') }}</label>
                 <input id="name" name="name" type="text" autocomplete="name" required>
             </div>
 
             <div class="form-field">
-                <label for="phone">Phone</label>
+                <label for="phone">{{ t('adopt.phone') }}</label>
                 <input id="phone" name="phone" type="tel" autocomplete="tel" required>
             </div>
 
             <div class="form-field">
-                <label for="email">Email</label>
+                <label for="email">{{ t('adopt.email') }}</label>
                 <input id="email" name="email" type="email" autocomplete="email" required>
             </div>
 
-            <button type="submit">Send request</button>
+            <button type="submit">{{ t('adopt.send') }}</button>
         </form>
     </section>
 {% endblock %}

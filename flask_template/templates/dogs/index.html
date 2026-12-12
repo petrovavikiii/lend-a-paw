@@ -1,22 +1,21 @@
 {% extends 'base.html' %}
 
-{% block title %}Dogs{% endblock %}
+{% block title %}{{ t('dogs.title') }}{% endblock %}
 
 {% block body_class %}dogs{% endblock %}
 
 {% block content %}
     <section class="dogs-page">
-        <h1>Meet our dogs</h1>
+        <h1>{{ t('dogs.heading') }}</h1>
         <p class="dogs-intro">
-            Every dog here is waiting for the right person. Take your time, read what
-            makes each one special, and see who feels like a good match.
+            {{ t('dogs.intro') }}
         </p>
 
         <form class="dog-filters" method="get" action="{{ url_for('dogs.index') }}">
             <div class="filter-field">
-                <label for="filter-personality">Personality</label>
+                <label for="filter-personality">{{ t('dogs.personality') }}</label>
                 <select id="filter-personality" name="personality">
-                    <option value="">Any personality</option>
+                    <option value="">{{ t('dogs.any_personality') }}</option>
                     {% for value in personality_options %}
                         <option value="{{ value }}"{% if value == selected.personality %} selected{% endif %}>{{ value }}</option>
                     {% endfor %}
@@ -24,38 +23,38 @@
             </div>
 
             <div class="filter-field">
-                <label for="filter-size">Size</label>
+                <label for="filter-size">{{ t('dogs.size') }}</label>
                 <select id="filter-size" name="size">
-                    <option value="">Any size</option>
+                    <option value="">{{ t('dogs.any_size') }}</option>
                     {% for value in size_options %}
-                        <option value="{{ value }}"{% if value == selected.size %} selected{% endif %}>{{ value }}</option>
+                        <option value="{{ value }}"{% if value == selected.size %} selected{% endif %}>{{ t('dogs.size_' ~ value|lower) }}</option>
                     {% endfor %}
                 </select>
             </div>
 
             <div class="filter-field">
-                <label for="filter-age">Age</label>
+                <label for="filter-age">{{ t('dogs.age') }}</label>
                 <select id="filter-age" name="age">
-                    <option value="">Any age</option>
-                    {% for value, label in age_options %}
-                        <option value="{{ value }}"{% if value == selected.age %} selected{% endif %}>{{ label }}</option>
+                    <option value="">{{ t('dogs.any_age') }}</option>
+                    {% for value in age_options %}
+                        <option value="{{ value }}"{% if value == selected.age %} selected{% endif %}>{{ t('dogs.age_' ~ value|replace('-', '_')) }}</option>
                     {% endfor %}
                 </select>
             </div>
 
-            <button type="submit">Show dogs</button>
+            <button type="submit">{{ t('dogs.show') }}</button>
 
             {% if filters_active %}
-                <a class="filter-clear" href="{{ url_for('dogs.index') }}">Clear</a>
+                <a class="filter-clear" href="{{ url_for('dogs.index') }}">{{ t('dogs.clear') }}</a>
             {% endif %}
         </form>
 
         {% if dogs %}
             <p class="dogs-count">
                 {% if filters_active %}
-                    {{ dogs|length }} dog{% if dogs|length != 1 %}s{% endif %} match{% if dogs|length == 1 %}es{% endif %} your choices.
+                    {{ t('dogs.match_one' if dogs|length == 1 else 'dogs.match_many', count=dogs|length) }}
                 {% else %}
-                    {{ dogs|length }} dog{% if dogs|length != 1 %}s{% endif %} in our care.
+                    {{ t('dogs.count_one' if dogs|length == 1 else 'dogs.count_many', count=dogs|length) }}
                 {% endif %}
             </p>
 
@@ -67,7 +66,7 @@
                                 <img
                                     class="dog-photo"
                                     src="{{ url_for('static', filename=dog.photo) }}"
-                                    alt="Photo of {{ dog.name }}"
+                                    alt="{{ t('dogs.photo_alt', name=dog.name) }}"
                                     width="400"
                                     height="300"
                                     loading="lazy"
@@ -84,19 +83,19 @@
 
                             <p class="dog-facts">
                                 <span>{{ dog.age_text }}</span>
-                                <span>{{ dog.size }}</span>
+                                <span>{{ dog.size_text }}</span>
                             </p>
 
                             <p class="dog-status {{ 'is-available' if dog.available else 'is-adopted' }}">
                                 {% if dog.available %}
-                                    Available for adoption
+                                    {{ t('dogs.available') }}
                                 {% else %}
-                                    Already has a home
+                                    {{ t('dogs.adopted') }}
                                 {% endif %}
                             </p>
 
                             {% if dog.personality %}
-                                <h3>Personality</h3>
+                                <h3>{{ t('dogs.personality') }}</h3>
                                 <ul class="tags">
                                     {% for value in dog.personality %}
                                         <li class="tag">{{ value }}</li>
@@ -105,7 +104,7 @@
                             {% endif %}
 
                             {% if dog.traits %}
-                                <h3>Traits</h3>
+                                <h3>{{ t('dogs.traits') }}</h3>
                                 <ul class="tags">
                                     {% for value in dog.traits %}
                                         <li class="tag">{{ value }}</li>
@@ -115,7 +114,7 @@
 
                             {% if dog.available %}
                                 <a class="dog-adopt-link" href="{{ url_for('dogs.adopt', dog_id=dog.id) }}">
-                                    Ask to adopt
+                                    {{ t('dogs.ask_to_adopt') }}
                                 </a>
                             {% endif %}
                         </div>
@@ -124,11 +123,11 @@
             </ul>
         {% elif filters_active %}
             <p class="dogs-empty">
-                No dogs match those choices. Try choosing fewer filters.
+                {{ t('dogs.empty_filtered') }}
             </p>
         {% else %}
             <p class="dogs-empty">
-                No dogs are looking for a home right now. Please check back soon.
+                {{ t('dogs.empty') }}
             </p>
         {% endif %}
     </section>

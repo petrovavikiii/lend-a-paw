@@ -9,6 +9,7 @@ from flask import (
 )
 
 from ..models import adoption_requests, dog_tags, dogs
+from ..translations import translate
 
 bp = Blueprint("dogs", __name__, url_prefix="/dogs")
 
@@ -18,11 +19,7 @@ AGE_GROUPS = {
     "6-plus": (6, None),
 }
 
-AGE_OPTIONS = (
-    ("up-to-2", "Up to 2 years"),
-    ("3-to-5", "3 to 5 years"),
-    ("6-plus", "6 years or more"),
-)
+AGE_OPTIONS = ("up-to-2", "3-to-5", "6-plus")
 
 EMPTY_TAGS = {"personality": [], "trait": []}
 
@@ -31,11 +28,12 @@ def _dog_view(row, tags=None):
     """Plain data for a template: one dog and its tags."""
     tags = tags or EMPTY_TAGS
     years = row["age_years"]
+    age_key = "dogs.age_one" if years == 1 else "dogs.age_many"
     return {
         "id": row["id"],
         "name": row["name"],
-        "age_text": f"{years} year old" if years == 1 else f"{years} years old",
-        "size": row["size"],
+        "age_text": translate(age_key, years=years),
+        "size_text": translate(f"dogs.size_{row['size'].lower()}"),
         "photo": row["photo"],
         "available": row["available"],
         "story": row["story"] or "",
@@ -116,11 +114,11 @@ def adopt(dog_id):
         email = request.form.get("email", "").strip()
 
         if not name or not phone or not email or "@" not in email:
-            flash("Please fill in your name, a phone number and a valid email.")
+            flash(translate("adopt.invalid"))
             return redirect(url_for("dogs.adopt", dog_id=dog_id))
 
         adoption_requests.create(dog_id, name, phone, email)
-        flash(f"Thank you! Your request to adopt {dog['name']} has been sent.")
+        flash(translate("adopt.thanks", name=dog["name"]))
         return redirect(url_for("dogs.index"))
 
     return render_template("dogs/adopt.html", dog=dog)

@@ -226,3 +226,138 @@ def test_dog_page_makes_the_photo_open_full_screen(app, client):
     assert b'class="glightbox dog-profile-photo-link"' in response.data
     assert b"glightbox@3.3.1/dist/js/glightbox.min.js" in response.data
     assert b"/static/js/dog-photo.js" in response.data
+
+
+def test_dogs_page_is_translated_into_bulgarian(app, client):
+    with app.app_context():
+        bruno_id = dogs.create("Bruno", 3, "Large")
+        dogs.create("Bella", 1, "Small")
+        dog_tags.create(bruno_id, "personality", "Playful")
+
+    client.get("/language/bg")
+    response = client.get("/dogs/")
+
+    for text in (
+        "Нашите кучета",
+        "Характер",
+        "Всеки размер",
+        "Всяка възраст",
+        "До 2 години",
+        "Покажи кучетата",
+        "3 години",
+        "Голямо",
+        "Свободно за осиновяване",
+        "Заяви осиновяване",
+        "2 кучета",
+    ):
+        assert text.encode() in response.data
+
+
+def test_dogs_page_uses_the_singular_for_one_dog_in_bulgarian(app, client):
+    with app.app_context():
+        dogs.create("Bella", 1, "Small")
+
+    client.get("/language/bg")
+    response = client.get("/dogs/")
+
+    assert "В грижите ни е 1 куче.".encode() in response.data
+
+
+def test_filtered_dogs_page_is_translated_into_bulgarian(app, client):
+    with app.app_context():
+        dogs.create("Bella", 1, "Small")
+
+    client.get("/language/bg")
+    response = client.get("/dogs/?size=Small")
+
+    assert "1 куче отговаря на избора ви.".encode() in response.data
+    assert "Изчисти".encode() in response.data
+
+
+def test_dog_page_is_translated_into_bulgarian(app, client):
+    with app.app_context():
+        dog_id = dogs.create(
+            "Bruno", 3, "Large", "img/dogs/bruno.svg", story="He loves long walks."
+        )
+        dog_tags.create(dog_id, "personality", "Playful")
+        dog_tags.create(dog_id, "trait", "Good with children")
+
+    client.get("/language/bg")
+    response = client.get(f"/dogs/{dog_id}")
+
+    for text in (
+        "Всички кучета",
+        "За Bruno",
+        "3 години",
+        "Голямо",
+        "Свободно за осиновяване",
+        "Характер",
+        "Особености",
+        "Заяви осиновяване на Bruno",
+    ):
+        assert text.encode() in response.data
+
+
+def test_adoption_form_is_translated_into_bulgarian(app, client):
+    with app.app_context():
+        dog_id = dogs.create("Bruno", 3, "Large")
+
+    client.get("/language/bg")
+    response = client.get(f"/dogs/{dog_id}/adopt")
+
+    for text in (
+        "Заяви осиновяване на Bruno",
+        "Обратно към всички кучета",
+        "Bruno е на 3 години и е голямо по размер.",
+        "Вашето име",
+        "Телефон",
+        "Имейл",
+        "Изпрати заявка",
+    ):
+        assert text.encode() in response.data
+
+
+def test_adopting_in_bulgarian_thanks_the_visitor_in_bulgarian(app, client):
+    with app.app_context():
+        dog_id = dogs.create("Bruno", 3, "Large")
+
+    client.get("/language/bg")
+    response = client.post(
+        f"/dogs/{dog_id}/adopt",
+        data={
+            "name": "Test Person",
+            "phone": "0000000000",
+            "email": "test@example.com",
+        },
+        follow_redirects=True,
+    )
+
+    assert (
+        "Благодарим ви! Заявката ви за осиновяване на Bruno е изпратена.".encode()
+        in response.data
+    )
+
+
+def test_adopting_in_bulgarian_with_a_missing_field_explains_in_bulgarian(app, client):
+    with app.app_context():
+        dog_id = dogs.create("Bruno", 3, "Large")
+
+    client.get("/language/bg")
+    response = client.post(
+        f"/dogs/{dog_id}/adopt",
+        data={"name": "Test Person", "phone": "", "email": "test@example.com"},
+        follow_redirects=True,
+    )
+
+    assert "Моля, попълнете името си".encode() in response.data
+    with app.app_context():
+        assert adoption_requests.get_all() == []
+
+
+def test_dogs_page_uses_the_browser_language(app, client):
+    with app.app_context():
+        dogs.create("Bruno", 3, "Large")
+
+    response = client.get("/dogs/", headers={"Accept-Language": "bg"})
+
+    assert "Нашите кучета".encode() in response.data

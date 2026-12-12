@@ -48,6 +48,59 @@ TEXTS = {
         "home.how_3": (
             "We get in touch to arrange a meeting and see if it is a good fit."
         ),
+        "dogs.title": "Dogs",
+        "dogs.heading": "Meet our dogs",
+        "dogs.intro": (
+            "Every dog here is waiting for the right person. Take your time, read "
+            "what makes each one special, and see who feels like a good match."
+        ),
+        "dogs.personality": "Personality",
+        "dogs.traits": "Traits",
+        "dogs.size": "Size",
+        "dogs.age": "Age",
+        "dogs.any_personality": "Any personality",
+        "dogs.any_size": "Any size",
+        "dogs.any_age": "Any age",
+        "dogs.age_up_to_2": "Up to 2 years",
+        "dogs.age_3_to_5": "3 to 5 years",
+        "dogs.age_6_plus": "6 years or more",
+        "dogs.show": "Show dogs",
+        "dogs.clear": "Clear",
+        "dogs.count_one": "{count} dog in our care.",
+        "dogs.count_many": "{count} dogs in our care.",
+        "dogs.match_one": "{count} dog matches your choices.",
+        "dogs.match_many": "{count} dogs match your choices.",
+        "dogs.photo_alt": "Photo of {name}",
+        "dogs.age_one": "{years} year old",
+        "dogs.age_many": "{years} years old",
+        "dogs.size_small": "Small",
+        "dogs.size_medium": "Medium",
+        "dogs.size_large": "Large",
+        "dogs.available": "Available for adoption",
+        "dogs.adopted": "Already has a home",
+        "dogs.ask_to_adopt": "Ask to adopt",
+        "dogs.ask_to_adopt_name": "Ask to adopt {name}",
+        "dogs.all_dogs": "All dogs",
+        "dogs.about": "About {name}",
+        "dogs.empty_filtered": (
+            "No dogs match those choices. Try choosing fewer filters."
+        ),
+        "dogs.empty": (
+            "No dogs are looking for a home right now. Please check back soon."
+        ),
+        "adopt.back": "Back to all dogs",
+        "adopt.intro": (
+            "{name} is {age} and {size} in size. Tell us how to reach you and we "
+            "will get in touch to arrange a meeting."
+        ),
+        "adopt.name": "Your name",
+        "adopt.phone": "Phone",
+        "adopt.email": "Email",
+        "adopt.send": "Send request",
+        "adopt.invalid": (
+            "Please fill in your name, a phone number and a valid email."
+        ),
+        "adopt.thanks": "Thank you! Your request to adopt {name} has been sent.",
     },
     "bg": {
         "nav.main": "Основно",
@@ -93,6 +146,59 @@ TEXTS = {
         "home.how_3": (
             "Ще се свържем с вас, за да уредим среща и да видим дали си подхождате."
         ),
+        "dogs.title": "Кучета",
+        "dogs.heading": "Нашите кучета",
+        "dogs.intro": (
+            "Всяко куче тук чака точния човек. Отделете време, прочетете какво "
+            "прави всяко от тях специално и вижте кое ви се струва подходящо."
+        ),
+        "dogs.personality": "Характер",
+        "dogs.traits": "Особености",
+        "dogs.size": "Размер",
+        "dogs.age": "Възраст",
+        "dogs.any_personality": "Всеки характер",
+        "dogs.any_size": "Всеки размер",
+        "dogs.any_age": "Всяка възраст",
+        "dogs.age_up_to_2": "До 2 години",
+        "dogs.age_3_to_5": "От 3 до 5 години",
+        "dogs.age_6_plus": "6 години или повече",
+        "dogs.show": "Покажи кучетата",
+        "dogs.clear": "Изчисти",
+        "dogs.count_one": "В грижите ни е {count} куче.",
+        "dogs.count_many": "В грижите ни има {count} кучета.",
+        "dogs.match_one": "{count} куче отговаря на избора ви.",
+        "dogs.match_many": "{count} кучета отговарят на избора ви.",
+        "dogs.photo_alt": "Снимка на {name}",
+        "dogs.age_one": "{years} година",
+        "dogs.age_many": "{years} години",
+        "dogs.size_small": "Малко",
+        "dogs.size_medium": "Средно",
+        "dogs.size_large": "Голямо",
+        "dogs.available": "Свободно за осиновяване",
+        "dogs.adopted": "Вече има дом",
+        "dogs.ask_to_adopt": "Заяви осиновяване",
+        "dogs.ask_to_adopt_name": "Заяви осиновяване на {name}",
+        "dogs.all_dogs": "Всички кучета",
+        "dogs.about": "За {name}",
+        "dogs.empty_filtered": (
+            "Няма кучета, които да отговарят на този избор. Опитайте с по-малко филтри."
+        ),
+        "dogs.empty": (
+            "В момента няма кучета, които търсят дом. Проверете отново скоро."
+        ),
+        "adopt.back": "Обратно към всички кучета",
+        "adopt.intro": (
+            "{name} е на {age} и е {size} по размер. Разкажете ни как да се "
+            "свържем с вас и ще се свържем, за да уредим среща."
+        ),
+        "adopt.name": "Вашето име",
+        "adopt.phone": "Телефон",
+        "adopt.email": "Имейл",
+        "adopt.send": "Изпрати заявка",
+        "adopt.invalid": "Моля, попълнете името си, телефонен номер и валиден имейл.",
+        "adopt.thanks": (
+            "Благодарим ви! Заявката ви за осиновяване на {name} е изпратена."
+        ),
     },
 }
 
@@ -105,9 +211,10 @@ def get_language():
     return request.accept_languages.best_match(LANGUAGES) or DEFAULT_LANGUAGE
 
 
-def translate(key):
-    """The words for one key in the current language."""
-    return TEXTS[get_language()].get(key, TEXTS[DEFAULT_LANGUAGE].get(key, key))
+def translate(key, **values):
+    """The words for one key in the current language, with any values filled in."""
+    text = TEXTS[get_language()].get(key, TEXTS[DEFAULT_LANGUAGE].get(key, key))
+    return text.format(**values) if values else text
 
 
 def init_app(app):
