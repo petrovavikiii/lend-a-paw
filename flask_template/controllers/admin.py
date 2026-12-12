@@ -16,11 +16,21 @@ from flask import (
 )
 from werkzeug.security import check_password_hash, generate_password_hash
 
-from ..models import adoption_requests, dog_tags, dogs, staff
+from ..models import adoption_requests, dog_tags, dog_words, dogs, staff
+from ..translations import LANGUAGES, get_language, translate
 
 bp = Blueprint("admin", __name__, url_prefix="/admin")
 
 ALLOWED_PHOTO_EXTENSIONS = {".jpg", ".jpeg", ".png", ".gif", ".webp"}
+
+
+def _clear_session_keeping_language():
+    """Sign out safely without losing the visitor's chosen language."""
+    language = session.get("lang")
+    session.clear()
+    if language in LANGUAGES:
+        session["lang"] = language
+        session.permanent = True
 
 
 def _tag_values(raw):
@@ -98,10 +108,10 @@ def login():
         if account is None or not check_password_hash(
             account["password_hash"], password
         ):
-            flash("That email and password do not match a staff account.")
+            flash(translate("admin.bad_login"))
             return redirect(url_for("admin.login"))
 
-        session.clear()
+        _clear_session_keeping_language()
         session["staff_id"] = account["id"]
         return redirect(url_for("admin.home"))
 
@@ -111,8 +121,8 @@ def login():
 @bp.route("/logout", methods=("POST",))
 def logout():
     """Sign the staff member out."""
-    session.clear()
-    flash("You are signed out.")
+    _clear_session_keeping_language()
+    flash(translate("admin.signed_out"))
     return redirect(url_for("admin.login"))
 
 
@@ -125,14 +135,6 @@ def home():
         is_owner=g.signed_in["is_owner"],
         staff_accounts=staff.get_all(),
     )
-
-
-SUGGESTED_REPLY = (
-    "Hello {name},\n\n"
-    "Thank you for your interest in adopting {dog}. We would be happy to tell you "
-    "more and arrange a meeting. When would be a good time for you?\n\n"
-    "Best wishes,\nThe Lend a Paw team"
-)
 
 
 @bp.route("/requests")
@@ -150,9 +152,13 @@ def request_detail(request_id):
     if request_row is None:
         abort(404)
 
-    suggested_subject = f"About {request_row['dog_name']} - Lend a Paw"
-    suggested_body = SUGGESTED_REPLY.format(
-        name=request_row["name"], dog=request_row["dog_name"]
+    suggested_subject = translate(
+        "admin.reply_suggested_subject", dog=request_row["dog_name"]
+    )
+    suggested_body = translate(
+        "admin.reply_suggested_body",
+        name=request_row["name"],
+        dog=request_row["dog_name"],
     )
 
     if request.method == "POST":
@@ -160,11 +166,11 @@ def request_detail(request_id):
         body = request.form.get("body", "").strip()
 
         if not subject or not body:
-            flash("Please fill in both the subject and the message.")
+            flash(translate("admin.reply_invalid"))
             return redirect(url_for("admin.request_detail", request_id=request_id))
 
         adoption_requests.save_reply(request_id, subject, body)
-        flash(f"Reply saved for {request_row['name']}.")
+        flash(translate("admin.reply_saved", name=request_row["name"]))
         return redirect(url_for("admin.request_detail", request_id=request_id))
 
     replied = request_row["replied"] or 0
@@ -203,32 +209,68 @@ def add_staff():
         password = request.form.get("password", "")
 
         if not email or "@" not in email or len(password) < 8:
-            flash("Please use a valid email and a password of at least 8 characters.")
+            flash(translate("admin.staff_invalid"))
             return redirect(url_for("admin.add_staff"))
 
         if staff.get_by_email(email) is not None:
-            flash("An account with that email already exists.")
+            flash(translate("admin.staff_exists"))
             return redirect(url_for("admin.add_staff"))
 
         staff.create(email, generate_password_hash(password))
-        flash(f"Account created for {email}.")
+        flash(translate("admin.staff_created", email=email))
         return redirect(url_for("admin.home"))
 
     return render_template("admin/add_staff.html")
 
 
+@bp.route("/words", methods=("GET", "POST"))
+def words():
+    """The Bulgarian words for personality types and traits, all in one place."""
+    if request.method == "POST":
+        english = request.form.get("english", "").strip()
+        bulgarian = request.form.get("bulgarian", "").strip()
+
+        if not english or not bulgarian:
+            flash(translate("admin.word_invalid"))
+            return redirect(url_for("admin.words"))
+
+        dog_words.upsert(english, bulgarian)
+        flash(translate("admin.word_saved", english=english, bulgarian=bulgarian))
+        return redirect(url_for("admin.words"))
+
+    return render_template("admin/words.html", words=dog_words.get_all())
+
+
 @bp.route("/dogs")
 def dogs_list():
     """List every dog, with a way to edit it or change its availability."""
-    dog_list = [
-        {
-            "id": row["id"],
-            "name": row["name"],
-            "size": row["size"],
-            "available": row["available"],
-        }
-        for row in dogs.get_all()
-    ]
+    word_map = dog_words.get_map()
+    language = get_language()
+
+    tags_by_dog = {}
+    for tag in dog_tags.get_all():
+        tags = tags_by_dog.setdefault(tag["dog_id"], {"personality": [], "trait": []})
+        tags[tag["kind"]].append(tag["value"])
+
+    def word(value):
+        if language == "bg":
+            return word_map.get(value.lower(), value)
+        return value
+
+    dog_list = []
+    for row in dogs.get_all():
+        tags = tags_by_dog.get(row["id"], {"personality": [], "trait": []})
+        dog_list.append(
+            {
+                "id": row["id"],
+                "name": row["name"],
+                "size": row["size"],
+                "available": row["available"],
+                "personality": [word(value) for value in tags["personality"]],
+                "traits": [word(value) for value in tags["trait"]],
+            }
+        )
+
     return render_template("admin/dogs.html", dogs=dog_list)
 
 
@@ -238,12 +280,12 @@ def add_dog():
     if request.method == "POST":
         values, is_valid = _dog_form_fields()
         if not is_valid:
-            flash("Please fill in the dog's name, a whole-number age and a size.")
+            flash(translate("admin.dog_invalid"))
             return redirect(url_for("admin.add_dog"))
 
         photo_path = _save_photo(request.files.get("photo"))
         if photo_path is None:
-            flash("Please choose a JPG, PNG, GIF or WebP picture.")
+            flash(translate("admin.photo_invalid"))
             return redirect(url_for("admin.add_dog"))
 
         dog_id = dogs.create(
@@ -258,7 +300,7 @@ def add_dog():
         for value in values["traits"]:
             dog_tags.create(dog_id, "trait", value)
 
-        flash(f"{values['name']} was added to the dogs page.")
+        flash(translate("admin.dog_added", name=values["name"]))
         return redirect(url_for("dogs.index"))
 
     return render_template("admin/add_dog.html", sizes=dogs.SIZES)
@@ -278,12 +320,12 @@ def edit_dog(dog_id):
     if request.method == "POST":
         values, is_valid = _dog_form_fields()
         if not is_valid:
-            flash("Please fill in the dog's name, a whole-number age and a size.")
+            flash(translate("admin.dog_invalid"))
             return redirect(url_for("admin.edit_dog", dog_id=dog_id))
 
         photo_path = _save_photo(request.files.get("photo"))
         if photo_path is None:
-            flash("Please choose a JPG, PNG, GIF or WebP picture.")
+            flash(translate("admin.photo_invalid"))
             return redirect(url_for("admin.edit_dog", dog_id=dog_id))
         if not photo_path:
             photo_path = row["photo"]
@@ -302,7 +344,7 @@ def edit_dog(dog_id):
         for value in values["traits"]:
             dog_tags.create(dog_id, "trait", value)
 
-        flash(f"{values['name']}'s details were saved.")
+        flash(translate("admin.dog_saved", name=values["name"]))
         return redirect(url_for("admin.dogs_list"))
 
     return render_template(
@@ -330,7 +372,7 @@ def toggle_availability(dog_id):
 
     dogs.set_available(dog_id, not row["available"])
     if row["available"]:
-        flash(f"{row['name']} is now marked as adopted.")
+        flash(translate("admin.dog_adopted", name=row["name"]))
     else:
-        flash(f"{row['name']} is available for adoption again.")
+        flash(translate("admin.dog_available", name=row["name"]))
     return redirect(url_for("admin.dogs_list"))

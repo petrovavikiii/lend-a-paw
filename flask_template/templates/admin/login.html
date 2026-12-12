@@ -1,24 +1,24 @@
 {% extends 'base.html' %}
 
-{% block title %}Staff sign in{% endblock %}
+{% block title %}{{ t('admin.login_title') }}{% endblock %}
 
 {% block content %}
     <section class="auth">
-        <h1>Staff sign in</h1>
-        <p>This area is for the shelter's staff. Sign in with your email and password.</p>
+        <h1>{{ t('admin.login_heading') }}</h1>
+        <p>{{ t('admin.login_intro') }}</p>
 
         <form class="stack-form" method="post">
             <div class="form-field">
-                <label for="email">Email</label>
+                <label for="email">{{ t('admin.email') }}</label>
                 <input id="email" name="email" type="email" autocomplete="username" required>
             </div>
 
             <div class="form-field">
-                <label for="password">Password</label>
+                <label for="password">{{ t('admin.password') }}</label>
                 <input id="password" name="password" type="password" autocomplete="current-password" required>
             </div>
 
-            <button type="submit">Sign in</button>
+            <button type="submit">{{ t('admin.sign_in') }}</button>
         </form>
     </section>
 {% endblock %}

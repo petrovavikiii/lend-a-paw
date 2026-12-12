@@ -1,33 +1,34 @@
 {% extends 'base.html' %}
 
-{% block title %}Shelter admin{% endblock %}
+{% block title %}{{ t('admin.home_title') }}{% endblock %}
 
 {% block content %}
     <section class="admin">
-        <h1>Shelter admin</h1>
-        <p>Signed in as <strong>{{ current_email }}</strong>.</p>
+        <h1>{{ t('admin.home_heading') }}</h1>
+        <p>{{ t('admin.signed_in_as') }} <strong>{{ current_email }}</strong>.</p>
 
-        <h2>Staff accounts</h2>
+        <h2>{{ t('admin.staff_accounts') }}</h2>
         <ul class="admin-list">
             {% for account in staff_accounts %}
                 <li>
                     {{ account.email }}
-                    {% if account.is_owner %}<span class="tag">owner</span>{% endif %}
+                    {% if account.is_owner %}<span class="tag">{{ t('admin.owner') }}</span>{% endif %}
                 </li>
             {% endfor %}
         </ul>
 
         <div class="admin-actions">
-            <a class="button-link" href="{{ url_for('admin.dogs_list') }}">Manage dogs</a>
-            <a class="button-link" href="{{ url_for('admin.add_dog') }}">Add a dog</a>
-            <a class="button-link" href="{{ url_for('admin.requests_list') }}">Adoption requests</a>
+            <a class="button-link" href="{{ url_for('admin.dogs_list') }}">{{ t('admin.manage_dogs') }}</a>
+            <a class="button-link" href="{{ url_for('admin.add_dog') }}">{{ t('admin.add_dog') }}</a>
+            <a class="button-link" href="{{ url_for('admin.requests_list') }}">{{ t('admin.adoption_requests') }}</a>
+            <a class="button-link" href="{{ url_for('admin.words') }}">{{ t('admin.words') }}</a>
             {% if is_owner %}
-                <a class="button-link" href="{{ url_for('admin.add_staff') }}">Add a staff account</a>
+                <a class="button-link" href="{{ url_for('admin.add_staff') }}">{{ t('admin.add_staff') }}</a>
             {% endif %}
         </div>
 
         <form class="signout-form" method="post" action="{{ url_for('admin.logout') }}">
-            <button type="submit">Sign out</button>
+            <button type="submit">{{ t('admin.sign_out') }}</button>
         </form>
     </section>
 {% endblock %}

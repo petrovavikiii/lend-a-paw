@@ -1,6 +1,6 @@
 {% extends 'base.html' %}
 
-{% block title %}{{ dog.name }}{% endblock %}
+{% block title %}{{ dog.name_text }}{% endblock %}
 
 {% block body_class %}dogs{% endblock %}
 
@@ -18,7 +18,7 @@
                     <img
                         class="dog-profile-photo"
                         src="{{ url_for('static', filename=dog.photo) }}"
-                        alt="{{ t('dogs.photo_alt', name=dog.name) }}"
+                        alt="{{ t('dogs.photo_alt', name=dog.name_text) }}"
                         width="800"
                         height="600"
                     >
@@ -28,7 +28,7 @@
             {% endif %}
 
             <div class="dog-profile-body">
-                <h1>{{ dog.name }}</h1>
+                <h1>{{ dog.name_text }}</h1>
 
                 <p class="dog-facts">
                     <span>{{ dog.age_text }}</span>
@@ -44,7 +44,7 @@
                 </p>
 
                 {% if dog.story %}
-                    <h2>{{ t('dogs.about', name=dog.name) }}</h2>
+                    <h2>{{ t('dogs.about', name=dog.name_text) }}</h2>
                     <p class="dog-story">{{ dog.story }}</p>
                 {% endif %}
 
@@ -68,7 +68,7 @@
 
                 {% if dog.available %}
                     <a class="dog-adopt-link" href="{{ url_for('dogs.adopt', dog_id=dog.id) }}">
-                        {{ t('dogs.ask_to_adopt_name', name=dog.name) }}
+                        {{ t('dogs.ask_to_adopt_name', name=dog.name_text) }}
                     </a>
                 {% endif %}
             </div>

@@ -8,7 +8,33 @@ import click
 from flask.cli import with_appcontext
 from werkzeug.security import generate_password_hash
 
-from .models import adoption_requests, dog_tags, dogs, staff
+from .models import adoption_requests, dog_tags, dog_words, dogs, staff
+
+# The common personality types and traits, and how they read in Bulgarian.
+SAMPLE_WORDS = {
+    "Playful": "Игриво",
+    "Gentle": "Нежно",
+    "Calm": "Спокойно",
+    "Affectionate": "Привързано",
+    "Loyal": "Лоялно",
+    "Energetic": "Енергично",
+    "Curious": "Любопитно",
+    "Shy": "Срамежливо",
+    "Cuddly": "Гушкаво",
+    "Good with children": "Добро с деца",
+    "Good with cats": "Добро с котки",
+    "Good with other dogs": "Добро с други кучета",
+    "Loves long walks": "Обича дълги разходки",
+    "House-trained": "Обучено на тоалет",
+    "Quiet": "Тихо",
+    "Loves toys": "Обича играчки",
+    "Loves cuddles": "Обича гушкане",
+    "Loves socks": "Обича чорапи",
+    "Needs a garden": "Нуждае се от градина",
+    "Needs a quiet home": "Нуждае се от спокоен дом",
+    "Needs a backyard": "Нуждае се от двор",
+    "Tends to pull shoes": "Дърпа обувки",
+}
 
 
 def add_dog(name, age_years, size, photo, personality, traits, story=""):
@@ -23,6 +49,9 @@ def add_dog(name, age_years, size, photo, personality, traits, story=""):
 
 def seed():
     """Fill the tables with sample dogs and adoption requests."""
+    for english, bulgarian in SAMPLE_WORDS.items():
+        dog_words.upsert(english, bulgarian)
+
     bruno_id = add_dog(
         "Bruno",
         3,

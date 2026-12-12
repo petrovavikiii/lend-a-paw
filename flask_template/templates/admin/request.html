@@ -1,17 +1,17 @@
 {% extends 'base.html' %}
 
-{% block title %}Reply to {{ adoption_request.name }}{% endblock %}
+{% block title %}{{ t('admin.request_title', name=adoption_request.name) }}{% endblock %}
 
 {% block content %}
     <section class="admin">
-        <a class="back-link" href="{{ url_for('admin.requests_list') }}">← Back to requests</a>
+        <a class="back-link" href="{{ url_for('admin.requests_list') }}">← {{ t('admin.back_to_requests') }}</a>
 
-        <h1>Reply to {{ adoption_request.name }}</h1>
+        <h1>{{ t('admin.request_heading', name=adoption_request.name) }}</h1>
 
         <p>
-            They asked about <strong>{{ adoption_request.dog_name }}</strong>.
+            {{ t('admin.asked_about') }} <strong>{{ adoption_request.dog_name }}</strong>.
             <span class="dog-status {{ 'is-available' if adoption_request.replied else 'is-adopted' }}">
-                {% if adoption_request.replied %}Replied{% else %}Waiting{% endif %}
+                {% if adoption_request.replied %}{{ t('admin.replied') }}{% else %}{{ t('admin.waiting') }}{% endif %}
             </span>
         </p>
 
@@ -22,31 +22,25 @@
 
         <form class="stack-form" method="post">
             <div class="form-field">
-                <label for="subject">Subject</label>
+                <label for="subject">{{ t('admin.subject') }}</label>
                 <input id="subject" name="subject" type="text" value="{{ subject }}" required>
             </div>
 
             <div class="form-field">
-                <label for="body">Message</label>
+                <label for="body">{{ t('admin.message') }}</label>
                 <textarea id="body" name="body" rows="10" required>{{ body }}</textarea>
-                <p class="form-hint">
-                    This copy is saved with the request. The next step adds a button
-                    that opens it in your email program.
-                </p>
+                <p class="form-hint">{{ t('admin.reply_hint') }}</p>
             </div>
 
             <button type="submit">
-                {% if adoption_request.replied %}Update reply{% else %}Save reply{% endif %}
+                {% if adoption_request.replied %}{{ t('admin.update_reply') }}{% else %}{{ t('admin.save_reply') }}{% endif %}
             </button>
         </form>
 
         {% if mailto_link %}
             <div class="reply-send">
-                <a class="button-link" href="{{ mailto_link }}">Send in email app</a>
-                <p class="form-hint">
-                    This opens your own email program with the saved subject and message.
-                    Nothing is sent until you press send there.
-                </p>
+                <a class="button-link" href="{{ mailto_link }}">{{ t('admin.send_email') }}</a>
+                <p class="form-hint">{{ t('admin.send_hint') }}</p>
             </div>
         {% endif %}
     </section>

@@ -1,23 +1,23 @@
 {% extends 'base.html' %}
 
-{% block title %}Adoption requests{% endblock %}
+{% block title %}{{ t('admin.requests_title') }}{% endblock %}
 
 {% block content %}
     <section class="admin">
-        <a class="back-link" href="{{ url_for('admin.home') }}">← Back to admin</a>
+        <a class="back-link" href="{{ url_for('admin.home') }}">← {{ t('admin.back_to_admin') }}</a>
 
-        <h1>Adoption requests</h1>
-        <p>People who asked to adopt one of our dogs, newest first.</p>
+        <h1>{{ t('admin.requests_heading') }}</h1>
+        <p>{{ t('admin.requests_intro') }}</p>
 
         {% if requests %}
             <ul class="admin-list">
                 {% for request in requests %}
                     <li class="request">
                         <p class="request-who">
-                            <strong>{{ request.name }}</strong> wants to adopt
+                            <strong>{{ request.name }}</strong> {{ t('admin.wants_to_adopt') }}
                             <strong>{{ request.dog_name }}</strong>
                             <span class="dog-status {{ 'is-available' if request.replied else 'is-adopted' }}">
-                                {% if request.replied %}Replied{% else %}Waiting{% endif %}
+                                {% if request.replied %}{{ t('admin.replied') }}{% else %}{{ t('admin.waiting') }}{% endif %}
                             </span>
                         </p>
                         <p class="request-contact">
@@ -25,13 +25,13 @@
                             <a href="mailto:{{ request.email }}">{{ request.email }}</a>
                         </p>
                         <a class="button-link" href="{{ url_for('admin.request_detail', request_id=request.id) }}">
-                            {% if request.replied %}Open reply{% else %}Write a reply{% endif %}
+                            {% if request.replied %}{{ t('admin.open_reply') }}{% else %}{{ t('admin.write_reply') }}{% endif %}
                         </a>
                     </li>
                 {% endfor %}
             </ul>
         {% else %}
-            <p>No adoption requests yet.</p>
+            <p>{{ t('admin.no_requests') }}</p>
         {% endif %}
     </section>
 {% endblock %}

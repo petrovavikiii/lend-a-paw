@@ -50,11 +50,13 @@ Build one item at a time, in order. Mark an item done (`[x]`) only when it works
 - [x] 13. Send the saved reply: a button on the request opens the staff member's email app with the person's address, the saved subject and message ready to send.
 - [x] 14. Language switch: a header control with a small flag icon for English and Български, starting from the visitor's browser language and remembering the choice, with the home page and shared navigation in both languages.
 - [x] 15. Translated dogs pages: the dogs list, filters, each dog's profile and the adoption form, including their labels and messages, in both languages.
-- [ ] 16. Translated admin pages: sign-in, admin home, the dog forms, adoption requests and their messages, in both languages.
-- [ ] 17. Bulgarian dog content: each dog gets a Bulgarian story, personality types and traits written in the admin forms; the dog page and filters follow the chosen language.
+- [x] 16. Translated admin pages: sign-in, admin home, the dog forms, adoption requests and their messages, in both languages.
+- [x] 17. A shared Bulgarian word list for personality types and traits: common words translate automatically (Playful → Игриво), and staff can add or correct words in one place; the dogs list, filters, dog page and admin lists follow it.
+- [x] 18. Bulgarian dog names: when the visitor chooses Bulgarian, each dog's name is written in Cyrillic automatically (Daisy → Дейзи).
+- [ ] 19. Bulgarian dog stories: each dog gets a Bulgarian story written in the admin add and edit forms, shown when the visitor chooses Bulgarian.
 
 ## Notes for Claude
 
 - Language of this file and of everything shown to the student: English. Code, file names and comments stay in English.
 - Technical design (tables, controllers, templates) is decided by Claude following `CLAUDE.md` and the rules in `.claude/rules/`. Keep explanations to the student in plain, non-technical words.
-- Data model notes (fill in as the design is made): a `dog` table with name, photo, age, size, personality types, traits, a short story (English and Bulgarian) and availability; the tags note which language each personality type or trait is in; an `adoption_request` table with name, phone, email, the dog it refers to, and the saved reply (subject, message and a replied mark); a `staff` table with email and a safely hashed password, starting with one owner account. Skills may be offered as a separate small table so dogs can have more than one.
+- Data model notes (fill in as the design is made): a `dog` table with name, photo, age, size, personality types, traits, a short story (English and Bulgarian) and availability; a shared word table maps English personality types and traits to Bulgarian, so staff can correct them in one place; dog names are spelled in Cyrillic automatically when the visitor chooses Bulgarian; an `adoption_request` table with name, phone, email, the dog it refers to, and the saved reply (subject, message and a replied mark); a `staff` table with email and a safely hashed password, starting with one owner account. Skills may be offered as a separate small table so dogs can have more than one.

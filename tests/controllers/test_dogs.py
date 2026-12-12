@@ -1,4 +1,4 @@
-from flask_template.models import adoption_requests, dog_tags, dogs
+from flask_template.models import adoption_requests, dog_tags, dog_words, dogs
 
 
 def test_dogs_page_shows_a_dog_with_its_details(app, client):
@@ -287,13 +287,13 @@ def test_dog_page_is_translated_into_bulgarian(app, client):
 
     for text in (
         "Всички кучета",
-        "За Bruno",
+        "За Бруно",
         "3 години",
         "Голямо",
         "Свободно за осиновяване",
         "Характер",
         "Особености",
-        "Заяви осиновяване на Bruno",
+        "Заяви осиновяване на Бруно",
     ):
         assert text.encode() in response.data
 
@@ -306,9 +306,9 @@ def test_adoption_form_is_translated_into_bulgarian(app, client):
     response = client.get(f"/dogs/{dog_id}/adopt")
 
     for text in (
-        "Заяви осиновяване на Bruno",
+        "Заяви осиновяване на Бруно",
         "Обратно към всички кучета",
-        "Bruno е на 3 години и е голямо по размер.",
+        "Бруно е на 3 години и е голямо по размер.",
         "Вашето име",
         "Телефон",
         "Имейл",
@@ -333,7 +333,7 @@ def test_adopting_in_bulgarian_thanks_the_visitor_in_bulgarian(app, client):
     )
 
     assert (
-        "Благодарим ви! Заявката ви за осиновяване на Bruno е изпратена.".encode()
+        "Благодарим ви! Заявката ви за осиновяване на Бруно е изпратена.".encode()
         in response.data
     )
 
@@ -361,3 +361,145 @@ def test_dogs_page_uses_the_browser_language(app, client):
     response = client.get("/dogs/", headers={"Accept-Language": "bg"})
 
     assert "Нашите кучета".encode() in response.data
+
+
+def test_dogs_page_shows_bulgarian_words_when_they_exist(app, client):
+    with app.app_context():
+        dog_id = dogs.create("Bruno", 3, "Large")
+        dog_tags.create(dog_id, "personality", "Playful")
+        dog_tags.create(dog_id, "trait", "Good with children")
+        dog_words.upsert("Playful", "Игриво")
+        dog_words.upsert("Good with children", "Добро с деца")
+
+    client.get("/language/bg")
+    response = client.get("/dogs/")
+
+    assert "Игриво".encode() in response.data
+    assert "Добро с деца".encode() in response.data
+    assert b">Playful<" not in response.data
+
+
+def test_dogs_page_keeps_a_word_in_english_when_it_has_no_translation(app, client):
+    with app.app_context():
+        dog_id = dogs.create("Bruno", 3, "Large")
+        dog_tags.create(dog_id, "personality", "Playful")
+
+    client.get("/language/bg")
+    response = client.get("/dogs/")
+
+    assert b"Playful" in response.data
+
+
+def test_the_personality_filter_shows_bulgarian_but_still_filters(app, client):
+    with app.app_context():
+        bruno_id = dogs.create("Bruno", 3, "Large")
+        dogs.create("Luna", 2, "Medium")
+        dog_tags.create(bruno_id, "personality", "Playful")
+        dog_words.upsert("Playful", "Игриво")
+
+    client.get("/language/bg")
+    response = client.get("/dogs/?personality=Playful")
+
+    assert b'value="Playful"' in response.data
+    assert "Игриво".encode() in response.data
+    assert "Бруно".encode() in response.data
+    assert "Луна".encode() not in response.data
+
+
+def test_a_dogs_page_shows_bulgarian_words(app, client):
+    with app.app_context():
+        dog_id = dogs.create("Bruno", 3, "Large")
+        dog_tags.create(dog_id, "personality", "Playful")
+        dog_tags.create(dog_id, "trait", "Good with children")
+        dog_words.upsert("Playful", "Игриво")
+        dog_words.upsert("Good with children", "Добро с деца")
+
+    client.get("/language/bg")
+    response = client.get(f"/dogs/{dog_id}")
+
+    assert "Игриво".encode() in response.data
+    assert "Добро с деца".encode() in response.data
+
+
+def test_english_dogs_page_still_shows_english_words(app, client):
+    with app.app_context():
+        dog_id = dogs.create("Bruno", 3, "Large")
+        dog_tags.create(dog_id, "personality", "Playful")
+        dog_words.upsert("Playful", "Игриво")
+
+    response = client.get("/dogs/")
+
+    assert b"Playful" in response.data
+    assert "Игриво".encode() not in response.data
+
+
+def test_dogs_page_shows_bulgarian_dog_names(app, client):
+    with app.app_context():
+        dogs.create("Daisy", 1, "Small")
+
+    client.get("/language/bg")
+    response = client.get("/dogs/")
+
+    assert "Дейзи".encode() in response.data
+    assert b">Daisy<" not in response.data
+
+
+def test_a_new_name_is_spelled_automatically(app, client):
+    with app.app_context():
+        dogs.create("Molly", 2, "Medium")
+
+    client.get("/language/bg")
+    response = client.get("/dogs/")
+
+    assert "Моли".encode() in response.data
+
+
+def test_a_dogs_page_uses_the_bulgarian_name_everywhere(app, client):
+    with app.app_context():
+        dog_id = dogs.create("Daisy", 1, "Small", story="She loves the sofa.")
+
+    client.get("/language/bg")
+    response = client.get(f"/dogs/{dog_id}")
+
+    for text in (
+        "Дейзи",
+        "За Дейзи",
+        "Заяви осиновяване на Дейзи",
+    ):
+        assert text.encode() in response.data
+    assert b"About Daisy" not in response.data
+
+
+def test_the_adoption_form_uses_the_bulgarian_name(app, client):
+    with app.app_context():
+        dog_id = dogs.create("Daisy", 1, "Small")
+
+    client.get("/language/bg")
+    response = client.get(f"/dogs/{dog_id}/adopt")
+
+    assert "Заяви осиновяване на Дейзи".encode() in response.data
+    assert "Дейзи е на 1 година".encode() in response.data
+
+
+def test_the_thank_you_message_uses_the_bulgarian_name(app, client):
+    with app.app_context():
+        dog_id = dogs.create("Daisy", 1, "Small")
+
+    client.get("/language/bg")
+    response = client.post(
+        f"/dogs/{dog_id}/adopt",
+        data={"name": "Test", "phone": "000", "email": "test@example.com"},
+        follow_redirects=True,
+    )
+
+    assert "Заявката ви за осиновяване на Дейзи е изпратена.".encode() in response.data
+
+
+def test_the_english_page_keeps_the_stored_name(app, client):
+    with app.app_context():
+        dogs.create("Daisy", 1, "Small")
+
+    response = client.get("/dogs/")
+
+    assert b"Daisy" in response.data
+    assert "Дейзи".encode() not in response.data

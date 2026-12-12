@@ -1,25 +1,25 @@
 {% extends 'base.html' %}
 
-{% block title %}{{ t('dogs.ask_to_adopt_name', name=dog.name) }}{% endblock %}
+{% block title %}{{ t('dogs.ask_to_adopt_name', name=dog.name_text) }}{% endblock %}
 
 {% block content %}
     <section class="adopt">
         <a class="back-link" href="{{ url_for('dogs.index') }}">← {{ t('adopt.back') }}</a>
 
-        <h1>{{ t('dogs.ask_to_adopt_name', name=dog.name) }}</h1>
+        <h1>{{ t('dogs.ask_to_adopt_name', name=dog.name_text) }}</h1>
 
         {% if dog.photo %}
             <img
                 class="adopt-photo"
                 src="{{ url_for('static', filename=dog.photo) }}"
-                alt="{{ t('dogs.photo_alt', name=dog.name) }}"
+                alt="{{ t('dogs.photo_alt', name=dog.name_text) }}"
                 width="400"
                 height="300"
             >
         {% endif %}
 
         <p>
-            {{ t('adopt.intro', name=dog.name, age=dog.age_text, size=dog.size_text|lower) }}
+            {{ t('adopt.intro', name=dog.name_text, age=dog.age_text, size=dog.size_text|lower) }}
         </p>
 
         <form class="adopt-form" method="post">

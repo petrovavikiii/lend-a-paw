@@ -1,64 +1,59 @@
 {% extends 'base.html' %}
 
-{% block title %}Add a dog{% endblock %}
+{% block title %}{{ t('admin.add_dog_title') }}{% endblock %}
 
 {% block content %}
     <section class="admin">
-        <a class="back-link" href="{{ url_for('admin.home') }}">← Back to admin</a>
+        <a class="back-link" href="{{ url_for('admin.home') }}">← {{ t('admin.back_to_admin') }}</a>
 
-        <h1>Add a dog</h1>
-        <p>
-            Fill in what you know about the dog. It will appear on the public Dogs page
-            straight away.
-        </p>
+        <h1>{{ t('admin.add_dog_heading') }}</h1>
+        <p>{{ t('admin.add_dog_intro') }}</p>
 
         <form class="stack-form" method="post" enctype="multipart/form-data">
             <div class="form-field">
-                <label for="name">Name</label>
+                <label for="name">{{ t('admin.name') }}</label>
                 <input id="name" name="name" type="text" required>
             </div>
 
             <div class="form-field">
-                <label for="age">Age in years</label>
+                <label for="age">{{ t('admin.age') }}</label>
                 <input id="age" name="age" type="number" min="0" step="1" required>
             </div>
 
             <div class="form-field">
-                <label for="size">Size</label>
+                <label for="size">{{ t('admin.size') }}</label>
                 <select id="size" name="size" required>
                     {% for size in sizes %}
-                        <option value="{{ size }}">{{ size }}</option>
+                        <option value="{{ size }}">{{ t('dogs.size_' ~ size|lower) }}</option>
                     {% endfor %}
                 </select>
             </div>
 
             <div class="form-field">
-                <label for="photo">Photo</label>
+                <label for="photo">{{ t('admin.photo') }}</label>
                 <input id="photo" name="photo" type="file" accept="image/*">
-                <p class="form-hint">
-                    JPG, PNG, GIF or WebP. Without a photo the dog gets a friendly placeholder.
-                </p>
+                <p class="form-hint">{{ t('admin.photo_hint') }}</p>
             </div>
 
             <div class="form-field">
-                <label for="personality">Personality types</label>
-                <input id="personality" name="personality" type="text" placeholder="Playful, Gentle">
-                <p class="form-hint">Separate them with commas.</p>
+                <label for="personality">{{ t('admin.personality') }}</label>
+                <input id="personality" name="personality" type="text" placeholder="{{ t('admin.personality_placeholder') }}">
+                <p class="form-hint">{{ t('admin.comma_hint') }}</p>
             </div>
 
             <div class="form-field">
-                <label for="traits">Traits</label>
-                <input id="traits" name="traits" type="text" placeholder="House-trained, Good with children">
-                <p class="form-hint">Separate them with commas.</p>
+                <label for="traits">{{ t('admin.traits') }}</label>
+                <input id="traits" name="traits" type="text" placeholder="{{ t('admin.traits_placeholder') }}">
+                <p class="form-hint">{{ t('admin.comma_hint') }}</p>
             </div>
 
             <div class="form-field">
-                <label for="story">Story</label>
+                <label for="story">{{ t('admin.story') }}</label>
                 <textarea id="story" name="story" rows="5"></textarea>
-                <p class="form-hint">A few friendly lines about this dog, shown on its page.</p>
+                <p class="form-hint">{{ t('admin.story_hint') }}</p>
             </div>
 
-            <button type="submit">Add dog</button>
+            <button type="submit">{{ t('admin.add_dog_button') }}</button>
         </form>
     </section>
 {% endblock %}

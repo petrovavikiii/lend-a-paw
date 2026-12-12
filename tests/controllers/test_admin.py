@@ -2,7 +2,7 @@ import io
 
 from werkzeug.security import generate_password_hash
 
-from flask_template.models import adoption_requests, dog_tags, dogs, staff
+from flask_template.models import adoption_requests, dog_tags, dog_words, dogs, staff
 
 
 def add_staff(app, email="owner@example.com", password="secret123", is_owner=False):
@@ -517,3 +517,312 @@ def test_a_saved_reply_can_be_sent_from_the_email_app(app, client):
     assert b"mailto:test@example.com" in response.data
     assert b"subject=About%20Nala" in response.data
     assert b"body=We%20would%20love%20to%20meet%20you." in response.data
+
+
+def test_login_page_is_translated_into_bulgarian(client):
+    client.get("/language/bg")
+    response = client.get("/admin/login")
+
+    for text in ("Вход за екипа", "Имейл", "Парола", "Влез"):
+        assert text.encode() in response.data
+
+
+def test_a_wrong_password_is_explained_in_bulgarian(app, client):
+    add_staff(app)
+    client.get("/language/bg")
+
+    response = sign_in(client, password="wrong-password")
+
+    assert "Този имейл и парола не съвпадат".encode() in response.data
+
+
+def test_admin_home_is_translated_into_bulgarian(app, client):
+    add_staff(app)
+    sign_in(client)
+    client.get("/language/bg")
+
+    response = client.get("/admin/")
+
+    for text in (
+        "Админ панел",
+        "Служебни акаунти",
+        "Управление на кучетата",
+        "Добави куче",
+        "Заявки за осиновяване",
+        "Изход",
+    ):
+        assert text.encode() in response.data
+
+
+def test_manage_dogs_is_translated_into_bulgarian(app, client):
+    make_dog(app)
+    add_staff(app)
+    sign_in(client)
+    client.get("/language/bg")
+
+    response = client.get("/admin/dogs")
+
+    for text in (
+        "Управление на кучетата",
+        "Малко",
+        "Свободно",
+        "Редактирай",
+        "Отбележи като осиновено",
+        "Добави куче",
+    ):
+        assert text.encode() in response.data
+
+
+def test_add_dog_form_is_translated_into_bulgarian(app, client):
+    add_staff(app)
+    sign_in(client)
+    client.get("/language/bg")
+
+    response = client.get("/admin/dogs/add")
+
+    for text in (
+        "Добави куче",
+        "Име",
+        "Възраст в години",
+        "Размер",
+        "Снимка",
+        "Типове характер",
+        "Особености",
+        "История",
+        "Добави кучето",
+    ):
+        assert text.encode() in response.data
+
+
+def test_edit_dog_form_is_translated_into_bulgarian(app, client):
+    dog_id = make_dog(app)
+    add_staff(app)
+    sign_in(client)
+    client.get("/language/bg")
+
+    response = client.get(f"/admin/dogs/{dog_id}/edit")
+
+    for text in (
+        "Редактирай Nala",
+        "Нова снимка",
+        "Запази промените",
+        "Малко",
+    ):
+        assert text.encode() in response.data
+
+
+def test_add_staff_form_is_translated_into_bulgarian(app, client):
+    add_staff(app, is_owner=True)
+    sign_in(client)
+    client.get("/language/bg")
+
+    response = client.get("/admin/staff")
+
+    for text in ("Добави служебен акаунт", "Имейл", "Парола", "Създай акаунт"):
+        assert text.encode() in response.data
+
+
+def test_requests_list_is_translated_into_bulgarian(app, client):
+    dog_id = make_dog(app)
+    make_request(app, dog_id)
+    add_staff(app)
+    sign_in(client)
+    client.get("/language/bg")
+
+    response = client.get("/admin/requests")
+
+    for text in (
+        "Заявки за осиновяване",
+        "иска да осинови",
+        "Чака",
+        "Напиши отговор",
+    ):
+        assert text.encode() in response.data
+
+
+def test_an_empty_requests_list_is_translated_into_bulgarian(app, client):
+    add_staff(app)
+    sign_in(client)
+    client.get("/language/bg")
+
+    response = client.get("/admin/requests")
+
+    assert "Още няма заявки за осиновяване.".encode() in response.data
+
+
+def test_the_reply_page_is_translated_into_bulgarian(app, client):
+    dog_id = make_dog(app)
+    request_id = make_request(app, dog_id)
+    add_staff(app)
+    sign_in(client)
+    client.get("/language/bg")
+
+    response = client.get(f"/admin/requests/{request_id}")
+
+    for text in (
+        "Отговор до Test Person",
+        "Относно Nala - Lend a Paw",
+        "Здравейте, Test Person",
+        "Питаха за",
+        "Тема",
+        "Съобщение",
+        "Запази отговора",
+    ):
+        assert text.encode() in response.data
+
+
+def test_saving_a_reply_in_bulgarian_explains_in_bulgarian(app, client):
+    dog_id = make_dog(app)
+    request_id = make_request(app, dog_id)
+    add_staff(app)
+    sign_in(client)
+    client.get("/language/bg")
+
+    response = client.post(
+        f"/admin/requests/{request_id}",
+        data={"subject": "Здравей", "body": "Ще се свържем с вас."},
+        follow_redirects=True,
+    )
+
+    assert "Отговорът за Test Person е запазен.".encode() in response.data
+    assert "Отговорено".encode() in response.data
+
+
+def test_marking_a_dog_adopted_in_bulgarian_explains_in_bulgarian(app, client):
+    dog_id = make_dog(app)
+    add_staff(app)
+    sign_in(client)
+    client.get("/language/bg")
+
+    response = client.post(f"/admin/dogs/{dog_id}/availability", follow_redirects=True)
+
+    assert "Отбелязахте Nala като осиновено.".encode() in response.data
+
+
+def test_adding_a_dog_in_bulgarian_thanks_in_bulgarian(app, client):
+    add_staff(app)
+    sign_in(client)
+    client.get("/language/bg")
+
+    response = client.post(
+        "/admin/dogs/add",
+        data={"name": "Nala", "age": "2", "size": "Small"},
+        follow_redirects=True,
+    )
+
+    assert "Добавихте Nala на страницата с кучетата.".encode() in response.data
+
+
+def test_the_language_choice_survives_sign_in(app, client):
+    add_staff(app)
+    client.get("/language/bg")
+
+    response = sign_in(client)
+
+    assert "Админ панел".encode() in response.data
+
+
+def test_the_language_choice_survives_sign_out(app, client):
+    add_staff(app)
+    sign_in(client)
+    client.get("/language/bg")
+
+    response = client.post("/admin/logout", follow_redirects=True)
+
+    assert "Вход за екипа".encode() in response.data
+
+
+def test_the_words_page_lists_the_saved_words(app, client):
+    with app.app_context():
+        dog_words.upsert("Playful", "Игриво")
+    add_staff(app)
+    sign_in(client)
+
+    response = client.get("/admin/words")
+
+    assert b"Bulgarian words" in response.data
+    assert b"Playful" in response.data
+    assert "Игриво".encode() in response.data
+
+
+def test_staff_can_add_a_word(app, client):
+    add_staff(app)
+    sign_in(client)
+
+    response = client.post(
+        "/admin/words",
+        data={"english": "Cuddly", "bulgarian": "Гушкаво"},
+        follow_redirects=True,
+    )
+
+    assert b"Saved Cuddly" in response.data
+    with app.app_context():
+        assert dog_words.get_map() == {"cuddly": "Гушкаво"}
+
+
+def test_staff_can_correct_a_word(app, client):
+    with app.app_context():
+        dog_words.upsert("Playful", "Игриво")
+    add_staff(app)
+    sign_in(client)
+
+    response = client.post(
+        "/admin/words",
+        data={"english": "Playful", "bulgarian": "Весело"},
+        follow_redirects=True,
+    )
+
+    assert b"Saved Playful" in response.data
+    with app.app_context():
+        assert dog_words.get_map() == {"playful": "Весело"}
+        assert len(dog_words.get_all()) == 1
+
+
+def test_a_word_needs_both_languages(app, client):
+    add_staff(app)
+    sign_in(client)
+
+    response = client.post(
+        "/admin/words",
+        data={"english": "Cuddly", "bulgarian": "  "},
+        follow_redirects=True,
+    )
+
+    assert b"fill in both the English word" in response.data
+    with app.app_context():
+        assert dog_words.get_all() == []
+
+
+def test_the_words_page_is_translated_into_bulgarian(app, client):
+    with app.app_context():
+        dog_words.upsert("Playful", "Игриво")
+    add_staff(app)
+    sign_in(client)
+    client.get("/language/bg")
+
+    response = client.get("/admin/words")
+
+    for text in (
+        "Български думи",
+        "Дума на английски",
+        "Дума на български",
+        "Добави дума",
+    ):
+        assert text.encode() in response.data
+
+
+def test_the_admin_dog_list_shows_bulgarian_words(app, client):
+    dog_id = make_dog(app)
+    with app.app_context():
+        dog_tags.create(dog_id, "personality", "Playful")
+        dog_tags.create(dog_id, "trait", "Good with children")
+        dog_words.upsert("Playful", "Игриво")
+        dog_words.upsert("Good with children", "Добро с деца")
+    add_staff(app)
+    sign_in(client)
+    client.get("/language/bg")
+
+    response = client.get("/admin/dogs")
+
+    assert "Игриво".encode() in response.data
+    assert "Добро с деца".encode() in response.data

@@ -5,6 +5,7 @@
 DROP TABLE IF EXISTS staff;
 DROP TABLE IF EXISTS adoption_request;
 DROP TABLE IF EXISTS dog_tag;
+DROP TABLE IF EXISTS dog_word;
 DROP TABLE IF EXISTS dog;
 
 -- One row per dog in the shelter.
@@ -16,6 +17,14 @@ CREATE TABLE dog (
     photo TEXT NOT NULL DEFAULT '',     -- path inside static/, e.g. img/dogs/bruno.svg
     available INTEGER NOT NULL DEFAULT 1,
     story TEXT NOT NULL DEFAULT ''      -- a few friendly lines shown on the dog's page
+);
+
+-- The Bulgarian words for personality types and traits.
+-- english is the word staff type on a dog; bulgarian is what Bulgarian visitors read.
+CREATE TABLE dog_word (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    english TEXT NOT NULL UNIQUE COLLATE NOCASE,
+    bulgarian TEXT NOT NULL
 );
 
 -- Personality types and traits, any number per dog.

@@ -1,29 +1,26 @@
 {% extends 'base.html' %}
 
-{% block title %}Add a staff account{% endblock %}
+{% block title %}{{ t('admin.add_staff_title') }}{% endblock %}
 
 {% block content %}
     <section class="admin">
-        <a class="back-link" href="{{ url_for('admin.home') }}">← Back to admin</a>
+        <a class="back-link" href="{{ url_for('admin.home') }}">← {{ t('admin.back_to_admin') }}</a>
 
-        <h1>Add a staff account</h1>
-        <p>
-            Create an account for a colleague. They will sign in with this email and
-            password, and can then help look after the dogs.
-        </p>
+        <h1>{{ t('admin.add_staff_heading') }}</h1>
+        <p>{{ t('admin.add_staff_intro') }}</p>
 
         <form class="stack-form" method="post">
             <div class="form-field">
-                <label for="email">Email</label>
+                <label for="email">{{ t('admin.email') }}</label>
                 <input id="email" name="email" type="email" autocomplete="off" required>
             </div>
 
             <div class="form-field">
-                <label for="password">Password</label>
+                <label for="password">{{ t('admin.password') }}</label>
                 <input id="password" name="password" type="password" autocomplete="new-password" minlength="8" required>
             </div>
 
-            <button type="submit">Create account</button>
+            <button type="submit">{{ t('admin.create_account') }}</button>
         </form>
     </section>
 {% endblock %}
