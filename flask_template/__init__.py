@@ -9,6 +9,7 @@ def create_app(test_config=None):
     app.config.from_mapping(
         SECRET_KEY="dev",
         DATABASE=os.path.join(app.instance_path, "flask_template.sqlite"),
+        UPLOAD_FOLDER=os.path.join(app.root_path, "static", "img", "uploads"),
     )
 
     if test_config is None:
@@ -25,6 +26,10 @@ def create_app(test_config=None):
     from . import seed
 
     seed.init_app(app)
+
+    from . import translations
+
+    translations.init_app(app)
 
     from .controllers import register_controllers
 

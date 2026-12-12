@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ t('dogs.ask_to_adopt_name', name=dog.name_text) }}{% endblock %}
+
+{% block content %}
+    <section class="adopt">
+        <a class="back-link" href="{{ url_for('dogs.index') }}">← {{ t('adopt.back') }}</a>
+
+        <h1>{{ t('dogs.ask_to_adopt_name', name=dog.name_text) }}</h1>
+
+        {% if dog.photo %}
+            <img
+                class="adopt-photo"
+                src="{{ url_for('static', filename=dog.photo) }}"
+                alt="{{ t('dogs.photo_alt', name=dog.name_text) }}"
+                width="400"
+                height="300"
+            >
+        {% endif %}
+
+        <p>
+            {{ t('adopt.intro', name=dog.name_text, age=dog.age_text, size=dog.size_text|lower) }}
+        </p>
+
+        <form class="adopt-form" method="post">
+            <div class="form-field">
+                <label for="name">{{ t('adopt.name') }}</label>
+                <input id="name" name="name" type="text" autocomplete="name" required>
+            </div>
+
+            <div class="form-field">
+                <label for="phone">{{ t('adopt.phone') }}</label>
+                <input id="phone" name="phone" type="tel" autocomplete="tel" required>
+            </div>
+
+            <div class="form-field">
+                <label for="email">{{ t('adopt.email') }}</label>
+                <input id="email" name="email" type="email" autocomplete="email" required>
+            </div>
+
+            <button type="submit">{{ t('adopt.send') }}</button>
+        </form>
+    </section>
+{% endblock %}

@@ -1,17 +1,28 @@
 :root {
     /* Design tokens: the only place colours, fonts and sizes are defined.
        Everything below uses var(--name). Values come from DESIGN.md. */
-    --color-bg: #f4f6fb;
-    --color-surface: #fff;
-    --color-text: #222;
-    --color-primary: #3b6cf6;
-    --color-on-primary: #fff;
-    --color-accent: #f59e0b;
-    --font-body: system-ui, sans-serif;
-    --font-heading: var(--font-body);
+    --color-bg: #efe4d0;
+    --color-surface: #fbf6ec;
+    --color-text: #3b2a1c;
+    --color-primary: #6b4a2b;
+    --color-on-primary: #f7ecd8;
+    --color-accent: #d9b266;
+    --font-body: "Rethink Sans", system-ui, sans-serif;
+    --font-heading: "Zilla Slab", Georgia, serif;
     --radius: 6px;
-    --shadow: 0 1px 3px rgb(0 0 0 / 10%);
-    --transition: 150ms ease;
+    --shadow: 0 1px 3px rgb(59 42 28 / 12%);
+    --transition: 160ms ease;
+    --color-muted: #6f5b45;
+    --color-border: #d8c8ae;
+    --color-available-bg: #e2ecd4;
+    --color-available-text: #2f5426;
+    --color-adopted-bg: #e8dfd1;
+    --color-adopted-text: #5a4c3d;
+    --color-header-bg: #3f2d1e;
+    --color-header-surface: #4a3624;
+    --color-header-text: #e6c07a;
+    --color-header-muted: #c8a366;
+    --color-header-border: #5d4631;
 }
 
 body {
@@ -85,6 +96,711 @@ h3 {
     white-space: nowrap;
 }
 
+/* Shared header: a brown band with gold type, a paw-print logo and the way around. */
+.site-header {
+    background: var(--color-header-bg);
+    color: var(--color-header-text);
+    border-top: 3px solid var(--color-accent);
+    border-bottom: 2px solid var(--color-header-border);
+}
+
+.site-nav {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    grid-template-areas:
+        "brand links"
+        "lang lang";
+    align-items: center;
+    gap: 0.55rem 1rem;
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 0.8rem 1rem;
+}
+
+.site-brand {
+    grid-area: brand;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    color: var(--color-header-text);
+    font-family: var(--font-heading);
+    font-size: 1.3rem;
+    font-weight: 500;
+    letter-spacing: -0.018em;
+    text-decoration: none;
+}
+
+.site-brand__paws {
+    position: relative;
+    flex: none;
+    width: 34px;
+    height: 30px;
+}
+
+.site-paw {
+    position: absolute;
+    fill: none;
+    stroke: var(--color-accent);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.site-paw--back {
+    top: 0;
+    left: 0;
+    width: 16px;
+    height: 16px;
+    opacity: 0.7;
+    transform: rotate(-18deg);
+}
+
+.site-paw--front {
+    right: 0;
+    bottom: 0;
+    width: 23px;
+    height: 23px;
+    transform: rotate(10deg);
+}
+
+.site-links {
+    grid-area: links;
+    display: flex;
+    justify-content: flex-end;
+    gap: 1.4rem;
+}
+
+.site-links a {
+    padding: 0.35rem 0;
+    border-bottom: 2px solid transparent;
+    color: var(--color-header-muted);
+    font-size: 0.74rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-decoration: none;
+    text-transform: uppercase;
+    transition:
+        color var(--transition),
+        border-color var(--transition);
+}
+
+.site-links a.is-current {
+    border-color: var(--color-accent);
+    color: var(--color-header-text);
+}
+
+.site-links a:hover,
+.site-links a:focus-visible {
+    border-color: var(--color-accent);
+    color: var(--color-header-text);
+}
+
+/* The language switch in the header. */
+.language-switch {
+    grid-area: lang;
+    display: flex;
+    align-items: center;
+    justify-self: start;
+    gap: 2px;
+    padding: 2px;
+    border: 1px solid var(--color-header-border);
+    border-radius: 999px;
+    background: var(--color-header-surface);
+}
+
+.language-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.3rem 0.5rem;
+    border-radius: 999px;
+    color: var(--color-header-muted);
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition:
+        background var(--transition),
+        color var(--transition);
+}
+
+.language-link img {
+    display: block;
+    width: 15px;
+    height: 10px;
+    border-radius: 1.5px;
+}
+
+.language-link:hover,
+.language-link:focus-visible {
+    color: var(--color-header-text);
+}
+
+.language-link.is-current {
+    background: var(--color-accent);
+    color: var(--color-header-bg);
+}
+
+/* A comfortable tapping area around the small header links, without making the
+   visible band taller. */
+.site-brand,
+.site-links a,
+.language-link {
+    position: relative;
+}
+
+.site-brand::after,
+.site-links a::before {
+    content: "";
+    position: absolute;
+    inset: -10px 0;
+}
+
+.language-link::after {
+    content: "";
+    position: absolute;
+    inset: -11px 0;
+}
+
+.site-header a:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+}
+
+@media (min-width: 721px) {
+    .site-nav {
+        grid-template-columns: auto 1fr auto;
+        grid-template-areas: "brand links lang";
+        gap: 1.5rem;
+        padding: 0.9rem 1.25rem;
+    }
+
+    .site-brand {
+        font-size: 1.5rem;
+    }
+
+    .site-brand__paws {
+        width: 38px;
+        height: 34px;
+    }
+
+    .site-paw--back {
+        width: 17px;
+        height: 17px;
+    }
+
+    .site-paw--front {
+        width: 26px;
+        height: 26px;
+    }
+
+    .language-switch {
+        justify-self: end;
+    }
+
+    .language-link {
+        padding: 0.32rem 0.58rem;
+        font-size: 0.75rem;
+    }
+
+    .language-link img {
+        width: 16px;
+        height: 11px;
+    }
+}
+
+/* Dogs page: one card per dog. */
+.dogs main {
+    max-width: 1040px;
+    margin: 2.5rem auto;
+}
+
+.dogs-intro {
+    max-width: 60ch;
+    color: var(--color-muted);
+}
+
+.dog-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+    margin: 2rem 0 0;
+    padding: 0;
+}
+
+.dog-card {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+}
+
+.dog-photo {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    margin: 0;
+    background: var(--color-bg);
+}
+
+.dog-photo-empty {
+    display: grid;
+    place-items: center;
+    font-size: 3.5rem;
+}
+
+.dog-body {
+    padding: 1rem 1.25rem 1.25rem;
+}
+
+.dog-name {
+    margin: 0;
+    font-size: 1.4rem;
+}
+
+.dog-facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin: 0.25rem 0 0;
+    color: var(--color-muted);
+    font-size: 0.9375rem;
+}
+
+.dog-status {
+    display: inline-block;
+    margin: 0.75rem 0 0;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.8125rem;
+    font-weight: 600;
+}
+
+.dog-status.is-available {
+    background: var(--color-available-bg);
+    color: var(--color-available-text);
+}
+
+.dog-status.is-adopted {
+    background: var(--color-adopted-bg);
+    color: var(--color-adopted-text);
+}
+
+.dog-card h3 {
+    margin: 1rem 0 0;
+    color: var(--color-muted);
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+    margin: 0.35rem 0 0;
+    padding: 0;
+}
+
+.tag {
+    margin: 0;
+    padding: 0.15rem 0.55rem;
+    border-radius: 999px;
+    background: var(--color-bg);
+    font-size: 0.8125rem;
+    list-style: none;
+}
+
+.dogs-empty {
+    margin-top: 2rem;
+    color: var(--color-muted);
+}
+
+.dogs-count {
+    margin: 1.25rem 0 0;
+    color: var(--color-muted);
+}
+
+/* The filters above the dog cards. */
+.dog-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 0.75rem;
+    margin: 1.5rem 0 0;
+}
+
+.filter-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    min-width: 10rem;
+}
+
+.filter-field label {
+    color: var(--color-muted);
+    font-size: 0.8125rem;
+    font-weight: 600;
+}
+
+.filter-field select {
+    padding: 0.5rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+    color: var(--color-text);
+    font: inherit;
+}
+
+.filter-clear {
+    padding-bottom: 0.6rem;
+    color: var(--color-primary);
+    font-weight: 600;
+}
+
+.dog-photo-link {
+    display: block;
+}
+
+.dog-name a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.dog-name a:hover,
+.dog-name a:focus-visible {
+    text-decoration: underline;
+}
+
+.dog-adopt-link {
+    display: inline-block;
+    margin-top: 1rem;
+    padding: 0.5rem 1rem;
+    border-radius: var(--radius);
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+    font-weight: 600;
+    text-decoration: none;
+    transition: opacity var(--transition);
+}
+
+.dog-adopt-link:hover,
+.dog-adopt-link:focus-visible {
+    opacity: 0.88;
+}
+
+/* The "Ask to adopt" page. */
+.adopt {
+    max-width: 34rem;
+}
+
+.back-link {
+    display: inline-block;
+    margin-bottom: 1rem;
+    color: var(--color-primary);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.back-link:hover,
+.back-link:focus-visible {
+    text-decoration: underline;
+}
+
+.adopt-photo {
+    display: block;
+    width: 100%;
+    max-width: 22rem;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    margin: 0 0 1.5rem;
+    border-radius: var(--radius);
+}
+
+.adopt-form,
+.stack-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin: 1.5rem 0 0;
+}
+
+.form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+}
+
+.form-field label {
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.form-field input,
+.form-field select,
+.form-field textarea {
+    flex: none;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 0.6rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+    color: var(--color-text);
+    font: inherit;
+}
+
+.form-field textarea {
+    resize: vertical;
+}
+
+.form-hint {
+    margin: 0;
+    color: var(--color-muted);
+    font-size: 0.8125rem;
+}
+
+.form-hint {
+    margin: 0;
+    color: var(--color-muted);
+    font-size: 0.8125rem;
+}
+
+.adopt-form button,
+.stack-form button {
+    align-self: flex-start;
+}
+
+/* Staff sign-in and admin pages. */
+.auth,
+.admin {
+    max-width: 40rem;
+}
+
+.admin-list {
+    padding: 0;
+    margin: 0.75rem 0 1.5rem;
+}
+
+.button-link {
+    display: inline-block;
+    padding: 0.5rem 1rem;
+    border-radius: var(--radius);
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.button-link:hover,
+.button-link:focus-visible {
+    opacity: 0.88;
+}
+
+.admin-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin: 1rem 0 1.5rem;
+}
+
+/* The admin's dog list: one row per dog. */
+.admin-dog {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+
+.admin-dog-info,
+.admin-dog-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+}
+
+.admin-dog-actions form {
+    margin: 0;
+}
+
+.admin-dog .dog-status {
+    margin: 0;
+}
+
+.admin-dog-tags {
+    flex-basis: 100%;
+    margin-top: 0.35rem;
+}
+
+/* The Bulgarian word list in the admin. One row per word. */
+.word-list {
+    margin: 1rem 0 2rem;
+}
+
+.word-row form {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.5rem;
+}
+
+.word-english {
+    font-weight: 600;
+}
+
+.word-row input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 0.5rem 0.6rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+    color: var(--color-text);
+    font: inherit;
+}
+
+@media (min-width: 640px) {
+    .word-row form {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) auto;
+        align-items: center;
+    }
+}
+
+.secondary-button {
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+    color: var(--color-text);
+}
+
+.current-photo {
+    display: block;
+    width: 100%;
+    max-width: 12rem;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    margin: 0 0 1.5rem;
+    border-radius: var(--radius);
+}
+
+/* One dog's page. */
+.dog-page {
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+.dog-profile {
+    overflow: hidden;
+    background: var(--color-surface);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+}
+
+.dog-profile-photo-link {
+    display: block;
+    cursor: zoom-in;
+}
+
+.dog-profile-photo {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    margin: 0;
+    background: var(--color-bg);
+}
+
+.dog-profile-body {
+    padding: 1.5rem;
+}
+
+.dog-profile-body h1 {
+    margin: 0;
+}
+
+.dog-profile-body h2 {
+    margin: 1.25rem 0 0;
+    color: var(--color-muted);
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.dog-story {
+    margin: 0.5rem 0 0;
+    white-space: pre-line;
+}
+
+@media (min-width: 800px) {
+    .dog-profile {
+        display: grid;
+        grid-template-columns: 1.1fr 1fr;
+    }
+
+    .dog-profile-photo-link {
+        height: 100%;
+    }
+
+    .dog-profile-photo {
+        height: 100%;
+        aspect-ratio: auto;
+    }
+
+    .dog-profile-body {
+        align-self: center;
+        padding: 2rem;
+    }
+}
+
+/* Adoption requests in the admin. */
+.request-who {
+    margin: 0;
+}
+
+.request-contact {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin: 0.35rem 0 0;
+}
+
+.request-contact a {
+    color: var(--color-primary);
+}
+
+.request .dog-status {
+    margin: 0 0 0 0.5rem;
+}
+
+.request .button-link {
+    margin-top: 0.75rem;
+}
+
+.reply-send {
+    margin-top: 1.5rem;
+}
+
+.reply-send .form-hint {
+    margin-top: 0.5rem;
+}
+
+.signout-form {
+    margin-top: 2rem;
+}
+
+@media (min-width: 640px) {
+    .dog-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (min-width: 1000px) {
+    .dog-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
 /* Design lab (/design-lab): compare design options side by side. A team tool, not part of the app's look. */
 .design-lab main {
     max-width: none;
@@ -136,4 +852,16 @@ h3 {
     height: 100%;
     border: 0;
     transform-origin: top left;
+}
+
+/* Respect a visitor who asks for less movement. */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
 }

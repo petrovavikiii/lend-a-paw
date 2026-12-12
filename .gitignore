@@ -221,3 +221,6 @@ __marimo__/
 
 # Claude Code local settings (contain your API key)
 .claude/settings.local.json
+
+# Photos uploaded through the admin panel (local data, not shared through git)
+flask_template/static/img/uploads/

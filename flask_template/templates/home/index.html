@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ t('home.title') }}{% endblock %}
+
+{% block content %}
+    <article class="intro">
+        <h1>Lend a Paw</h1>
+        <p>{{ t('home.lede') }}</p>
+
+        <h2>{{ t('home.who_heading') }}</h2>
+        <p>{{ t('home.who_body') }}</p>
+
+        <h2>{{ t('home.what_heading') }}</h2>
+        <ul>
+            <li>{{ t('home.what_1') }}</li>
+            <li>{{ t('home.what_2') }}</li>
+            <li>{{ t('home.what_3') }}</li>
+        </ul>
+
+        <h2>{{ t('home.why_heading') }}</h2>
+        <p>{{ t('home.why_body') }}</p>
+
+        <h2>{{ t('home.how_heading') }}</h2>
+        <ol>
+            <li>{{ t('home.how_1') }}</li>
+            <li>{{ t('home.how_2') }}</li>
+            <li>{{ t('home.how_3') }}</li>
+        </ol>
+    </article>
+{% endblock %}

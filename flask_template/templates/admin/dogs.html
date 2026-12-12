@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ t('admin.dogs_title') }}{% endblock %}
+
+{% block content %}
+    <section class="admin">
+        <a class="back-link" href="{{ url_for('admin.home') }}">← {{ t('admin.back_to_admin') }}</a>
+
+        <h1>{{ t('admin.dogs_heading') }}</h1>
+        <p>{{ t('admin.dogs_intro') }}</p>
+
+        {% if dogs %}
+            <ul class="admin-list">
+                {% for dog in dogs %}
+                    <li class="admin-dog">
+                        <div class="admin-dog-info">
+                            <strong>{{ dog.name }}</strong>
+                            <span class="admin-dog-size">{{ t('dogs.size_' ~ dog.size|lower) }}</span>
+                            <span class="dog-status {{ 'is-available' if dog.available else 'is-adopted' }}">
+                                {% if dog.available %}{{ t('admin.available') }}{% else %}{{ t('admin.adopted') }}{% endif %}
+                            </span>
+                            {% if dog.personality or dog.traits %}
+                                <ul class="tags admin-dog-tags">
+                                    {% for value in dog.personality %}
+                                        <li class="tag">{{ value }}</li>
+                                    {% endfor %}
+                                    {% for value in dog.traits %}
+                                        <li class="tag">{{ value }}</li>
+                                    {% endfor %}
+                                </ul>
+                            {% endif %}
+                        </div>
+
+                        <div class="admin-dog-actions">
+                            <a class="button-link" href="{{ url_for('admin.edit_dog', dog_id=dog.id) }}">{{ t('admin.edit') }}</a>
+                            <form method="post" action="{{ url_for('admin.toggle_availability', dog_id=dog.id) }}">
+                                <button type="submit" class="secondary-button">
+                                    {% if dog.available %}{{ t('admin.mark_adopted') }}{% else %}{{ t('admin.mark_available') }}{% endif %}
+                                </button>
+                            </form>
+                        </div>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p>{{ t('admin.no_dogs') }} <a href="{{ url_for('admin.add_dog') }}">{{ t('admin.add_first_dog') }}</a>.</p>
+        {% endif %}
+
+        <div class="admin-actions">
+            <a class="button-link" href="{{ url_for('admin.add_dog') }}">{{ t('admin.add_dog') }}</a>
+        </div>
+    </section>
+{% endblock %}

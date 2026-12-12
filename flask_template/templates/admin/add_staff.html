@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ t('admin.add_staff_title') }}{% endblock %}
+
+{% block content %}
+    <section class="admin">
+        <a class="back-link" href="{{ url_for('admin.home') }}">← {{ t('admin.back_to_admin') }}</a>
+
+        <h1>{{ t('admin.add_staff_heading') }}</h1>
+        <p>{{ t('admin.add_staff_intro') }}</p>
+
+        <form class="stack-form" method="post">
+            <div class="form-field">
+                <label for="email">{{ t('admin.email') }}</label>
+                <input id="email" name="email" type="email" autocomplete="off" required>
+            </div>
+
+            <div class="form-field">
+                <label for="password">{{ t('admin.password') }}</label>
+                <input id="password" name="password" type="password" autocomplete="new-password" minlength="8" required>
+            </div>
+
+            <button type="submit">{{ t('admin.create_account') }}</button>
+        </form>
+    </section>
+{% endblock %}

@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ dog.name_text }}{% endblock %}
+
+{% block body_class %}dogs{% endblock %}
+
+{% block content %}
+    <section class="dog-page">
+        <a class="back-link" href="{{ url_for('dogs.index') }}">← {{ t('dogs.all_dogs') }}</a>
+
+        <article class="dog-profile">
+            {% if dog.photo %}
+                <a
+                    class="glightbox dog-profile-photo-link"
+                    href="{{ url_for('static', filename=dog.photo) }}"
+                    data-gallery="dog-photo"
+                >
+                    <img
+                        class="dog-profile-photo"
+                        src="{{ url_for('static', filename=dog.photo) }}"
+                        alt="{{ t('dogs.photo_alt', name=dog.name_text) }}"
+                        width="800"
+                        height="600"
+                    >
+                </a>
+            {% else %}
+                <div class="dog-profile-photo dog-photo-empty" aria-hidden="true">🐶</div>
+            {% endif %}
+
+            <div class="dog-profile-body">
+                <h1>{{ dog.name_text }}</h1>
+
+                <p class="dog-facts">
+                    <span>{{ dog.age_text }}</span>
+                    <span>{{ dog.size_text }}</span>
+                </p>
+
+                <p class="dog-status {{ 'is-available' if dog.available else 'is-adopted' }}">
+                    {% if dog.available %}
+                        {{ t('dogs.available') }}
+                    {% else %}
+                        {{ t('dogs.adopted') }}
+                    {% endif %}
+                </p>
+
+                {% if dog.story %}
+                    <h2>{{ t('dogs.about', name=dog.name_text) }}</h2>
+                    <p class="dog-story">{{ dog.story }}</p>
+                {% endif %}
+
+                {% if dog.personality %}
+                    <h2>{{ t('dogs.personality') }}</h2>
+                    <ul class="tags">
+                        {% for value in dog.personality %}
+                            <li class="tag">{{ value }}</li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+
+                {% if dog.traits %}
+                    <h2>{{ t('dogs.traits') }}</h2>
+                    <ul class="tags">
+                        {% for value in dog.traits %}
+                            <li class="tag">{{ value }}</li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+
+                {% if dog.available %}
+                    <a class="dog-adopt-link" href="{{ url_for('dogs.adopt', dog_id=dog.id) }}">
+                        {{ t('dogs.ask_to_adopt_name', name=dog.name_text) }}
+                    </a>
+                {% endif %}
+            </div>
+        </article>
+    </section>
+{% endblock %}
+
+{% block head %}
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/glightbox@3.3.1/dist/css/glightbox.min.css">
+{% endblock %}
+
+{% block scripts %}
+    <script src="https://cdn.jsdelivr.net/npm/glightbox@3.3.1/dist/js/glightbox.min.js" defer></script>
+    <script src="{{ url_for('static', filename='js/dog-photo.js') }}" defer></script>
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ t('admin.words_title') }}{% endblock %}
+
+{% block content %}
+    <section class="admin">
+        <a class="back-link" href="{{ url_for('admin.home') }}">← {{ t('admin.back_to_admin') }}</a>
+
+        <h1>{{ t('admin.words_heading') }}</h1>
+        <p>{{ t('admin.words_intro') }}</p>
+
+        {% if words %}
+            <ul class="admin-list word-list">
+                {% for word in words %}
+                    <li class="word-row">
+                        <form method="post">
+                            <input type="hidden" name="english" value="{{ word.english }}">
+                            <span class="word-english">{{ word.english }}</span>
+                            <input
+                                name="bulgarian"
+                                value="{{ word.bulgarian }}"
+                                aria-label="{{ t('admin.word_bulgarian') }}"
+                                required
+                            >
+                            <button type="submit" class="secondary-button">{{ t('admin.word_save') }}</button>
+                        </form>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p>{{ t('admin.no_words') }}</p>
+        {% endif %}
+
+        <h2>{{ t('admin.word_add_heading') }}</h2>
+        <form class="stack-form" method="post">
+            <div class="form-field">
+                <label for="new-english">{{ t('admin.word_english') }}</label>
+                <input id="new-english" name="english" type="text" required>
+            </div>
+
+            <div class="form-field">
+                <label for="new-bulgarian">{{ t('admin.word_bulgarian') }}</label>
+                <input id="new-bulgarian" name="bulgarian" type="text" required>
+            </div>
+
+            <button type="submit">{{ t('admin.word_add_button') }}</button>
+        </form>
+    </section>
+{% endblock %}
